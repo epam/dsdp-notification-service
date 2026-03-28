@@ -1,0 +1,72 @@
+notifications:
+  email:
+    enabled: true
+  inbox:
+    enabled: true
+
+server:
+  port: 8001
+
+spring:
+  mail:
+    host: http://host-host
+    username: username
+
+platform:
+  security:
+    enabled: true
+    whitelist:
+      - /openapi
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /actuator/**
+
+springdoc:
+  swagger-ui:
+    path: /openapi
+    csrf:
+      enabled: true
+
+user-settings-service:
+  url: http://user-settings-service-mock:8300
+
+keycloak:
+  url: http://keycloak-mock:8200/auth
+  citizen-user:
+    realm: citizenUserRealm
+    client-id: citizenUserClientId
+    client-secret: citizenUserClientSecret
+  officer-user:
+    realm: officerUserRealm
+    client-id: officerUserClientId
+    client-secret: officerUserClientSecret
+
+audit:
+  kafka:
+    bootstrap: kafka:9092
+    topic: audit-events
+    schema-registry-url: http://kafka:8081
+    ssl:
+      enabled: false
+      
+data-platform:
+  datasource:
+    url: jdbc:postgresql://notification-db:5432/notifications
+    username: postgres
+    password: postgres
+  kafka:
+    bootstrap: kafka:9092
+    topic-properties:
+      creation:
+        num-partitions: 1
+        replication-factor: 1
+    consumer:
+      trusted-packages:
+        - com.epam.digital.data.platform.notification.dto
+        - com.epam.digital.data.platform.notification.dto.email
+        - com.epam.digital.data.platform.notification.dto.inbox
+    ssl:
+      enabled: false
+
+locale:
+  language: en

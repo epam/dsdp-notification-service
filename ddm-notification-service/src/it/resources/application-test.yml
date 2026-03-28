@@ -1,0 +1,69 @@
+notifications:
+  email:
+    enabled: true
+    address: mock@test.org
+  inbox:
+    enabled: true
+
+data-platform:
+  kafka:
+    bootstrap: localhost:9092
+    topic-properties:
+      creation:
+        num-partitions: 1
+        replication-factor: 1
+    consumer:
+      trusted-packages:
+        - com.epam.digital.data.platform.notification.dto
+        - com.epam.digital.data.platform.notification.dto.email
+        - com.epam.digital.data.platform.notification.dto.inbox
+    ssl:
+      enabled: false
+  datasource:
+    url: jdbc:h2:mem:db;DB_CLOSE_DELAY=-1;NON_KEYWORDS=NAME,VALUE
+    username: username
+    password: password
+
+spring:
+  jpa:
+    defer-datasource-initialization: true
+  datasource:
+    driver-class-name: org.h2.Driver
+  mail:
+    host: localhost
+    port: 3025
+    username: username
+    password: password
+    protocol: smtp
+
+user-settings-service:
+  url: http://localhost:8878
+
+keycloak:
+  url: http://localhost:8200/auth
+  citizen-user:
+    realm: citizen-realm
+    client-id: citizen-client-id
+    client-secret: citizen-client-secret
+  officer-user:
+    realm: officer-realm
+    client-id: officer-client-id
+    client-secret: officer-client-secret
+
+audit:
+  kafka:
+    bootstrap: localhost:9092
+    topic: audit-events
+    schema-registry-url: http://localhost:8081
+    ssl:
+      enabled: false
+
+
+platform:
+  security:
+    enabled: true
+    whitelist:
+      - /v3/api-docs.yaml
+
+locale:
+  language: en

@@ -1,0 +1,32 @@
+spring:
+  cloud:
+    kubernetes:
+      config:
+        enabled: true
+        enable-api: false
+        paths:
+          - /app/config/main/application.yaml
+          - /app/config/smtp/application.yaml
+          - /app/config/diia/diia-configuration.yml
+      secrets:
+        enabled: true
+        enable-api: false
+        paths:
+          - /app/secrets
+logging:
+  config: classpath:log4j2-json-console.xml
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test, local
+  cloud:
+    kubernetes:
+      enabled: false
+      config:
+        enabled: false
+      secrets:
+        enabled: false
+logging:
+  config: classpath:log4j2-local-console.xml

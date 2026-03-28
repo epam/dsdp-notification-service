@@ -1,0 +1,72 @@
+version: '3.1'
+
+services:
+  notification-db:
+    image: postgres:17.7
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: notifications
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - ./docker-local/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  pgadmin:
+    image: dpage/pgadmin4:8.1
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@email.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    ports:
+      - "5555:80"
+    depends_on:
+      - notification-db
+
+  kafka:
+    image: lensesio/fast-data-dev:3.3
+    container_name: kafka
+    ports:
+      - "2181:2181"
+      - "3030:3030"
+      - "8081-8083:8081-8083"
+      - "9581-9585:9581-9585"
+      - "9092:9092"
+
+  user-settings-service-mock:
+    image: holomekc/wiremock-gui:3.3.1.5
+    container_name: user-settings-service-mock
+    ports:
+      - "8300:8080"
+
+  external-system-mock:
+    image: holomekc/wiremock-gui:3.3.1.5
+    container_name: external-system-mock
+    ports:
+      - "5000:8080"
+    volumes:
+      - ./docker-local/external-system-mock:/home/wiremock/mappings
+
+  keycloak-mock:
+    image: holomekc/wiremock-gui:3.3.1.5
+    container_name: keycloak-mock
+    ports:
+      - "8200:8080"
+
+  notification-service:
+    build: .
+    platform: linux/x86_64
+    container_name: notification-service
+    user: root
+    ports:
+      - "8001:8001"
+      - "5005:5005"
+    environment:
+      JAVA_OPTS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005 -Dspring.profiles.active=local"
+    depends_on:
+      - notification-db
+      - kafka
+      - user-settings-service-mock
+      - external-system-mock
+      - keycloak-mock
+    volumes:
+      - ./docker-local/add-on-jars:/home/add-on-jars

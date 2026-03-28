@@ -1,0 +1,225 @@
+clusterName: ""
+nameOverride: ""
+
+extraTrafficExcludeOutboundPorts: "465,6379,9093,9092,5432,6380,26379,26380"
+extraInitContainers: ""
+
+config:
+  server:
+    max-http-request-header-size: 32KB
+
+  logging:
+    aspect:
+      enabled: false
+
+  audit:
+    kafka:
+      schemaRegistryUrl: ""
+
+  data-platform:
+    datasource:
+      connectionTimeout: 4000
+      maxPoolSize: 10
+
+  ussa:
+    url: http://user-settings-service-api:8080
+  tracing:
+    samplingProbability: 0.1
+
+autoscaling:
+  hpa:
+    enabled: false
+    maxReplicas: 3
+    minReplicas: 1
+
+container:
+  extraEnvVars: ""
+  extraVolumes: ""
+  extraVolumeMounts: ""
+
+  lifecycleHooks: {}
+
+  livenessProbe: |
+    httpGet:
+      path: /actuator/health/liveness
+      port: {{ .Values.container.port }}
+      httpHeaders:
+        - name: X-B3-Sampled
+          value: "0"
+    failureThreshold: 1
+    initialDelaySeconds: 180
+    periodSeconds: 20
+    successThreshold: 1
+    timeoutSeconds: 5
+  port: 8080
+  readinessProbe: |
+    httpGet:
+      path: /actuator/health/readiness
+      port: {{ .Values.container.port }}
+      httpHeaders:
+        - name: X-B3-Sampled
+          value: "0"
+    failureThreshold: 30
+    initialDelaySeconds: 50
+    periodSeconds: 10
+    successThreshold: 1
+    timeoutSeconds: 1
+  resources: {}
+  securityContext:
+    runAsUser: 1001
+  startupProbe: ""
+
+postgres:
+  database: "notifications"
+  databaseOverwrite: ""  # If name not <.Values.clusterName>-< .Release.Namespace >-< .Values.postgres.database >
+  integrationSecretName: "postgresql-connection-details"
+  appSecretName: "postgresql-app-secrets"
+  # optianoal parameters if secret does not include connection parameters
+  host: ""
+  port: ""
+
+global:
+  deploymentMode: null
+  deploymentStrategy: Recreate
+  language: en
+  imageRegistry:
+  imagePullSecrets: []
+
+image:
+  pullPolicy: IfNotPresent
+  pullSecrets:
+    - regcred
+  repository: ddm-notification-service
+  tag: latest
+
+istio:
+  sidecar:
+    enabled: true
+    requestsLimitsEnabled: true
+    resources:
+      limits: {}
+      requests: {}
+
+kafka:
+  bootstrapServers: ""  # kafka-cluster-kafka-bootstrap:9093
+  secretName: ""  # [REQUIRED] Secret for kafka integration
+  schemaRegistrySecretName: ""  # [REQUIRED] Secret for kafka schema registry integration
+  clusterName: kafka-cluster
+  errorHandler:
+    initialInterval: 1500
+    maxElapsedTime: 6000
+    multiplier: 2
+  numPartitions: 15
+  replicationFactor: 1
+  ssl:
+    certType: PEM
+    enabled: true
+
+keycloak:
+  certificatesEndpoint: /protocol/openid-connect/certs
+  url: ""  # https://keycloak.example.com/auth
+  officerPortal:
+    enabled: false
+  mygov-biz-client:
+    clientName: realm-admin
+    public: false
+    realm: mygov-biz-portal
+    secretName: keycloak-client-realm-admin-realm-mygov-biz-secret
+  # Delete when not used anymore
+  officerClient:
+    clientName: realm-admin
+    public: false
+    realm: officer-portal
+    secretName: keycloak-realm-admin-officer-client-secret
+  realms:
+    admin: admin
+    mygov-biz: mygov-biz-portal
+
+service:
+  nodePort: ""
+  port: 8080
+  type: ClusterIP
+
+serviceAccount:
+  create: true
+  name: ddm-notification-service
+
+serviceMonitor:
+  enabled: true
+  interval: 15s
+  scrapePath: /actuator/prometheus
+  kiali:
+    enabled: true
+    interval: 15s
+    scrapePath: /stats/prometheus
+    port: 15090
+
+eso:
+  enabled: false
+  secretStore:
+    kind: ClusterSecretStore
+    name: vault
+
+smtp:
+  secretName: smtp-credentials
+  mode: SMTPS
+  auth: true
+  timeout: 15000
+  oauth2:
+    enabled: false
+
+notifications:
+  email:
+    address: mock@mail.com
+
+terminationGracePeriodSeconds: 30
+
+dbchecker:
+  enabled: true
+  image:
+    pullPolicy: IfNotPresent
+    repository: busybox
+    tag: 1.32
+  securityContext:
+    allowPrivilegeEscalation: false
+    runAsGroup: 1000
+    runAsNonRoot: true
+    runAsUser: 1000
+
+kafkachecker:
+  enabled: true
+  image:
+    pullPolicy: IfNotPresent
+    repository: busybox
+    tag: 1.32
+  securityContext:
+    allowPrivilegeEscalation: false
+    runAsGroup: 1000
+    runAsNonRoot: true
+    runAsUser: 1000
+
+auditchecker:
+  enabled: true
+  image:
+    pullPolicy: IfNotPresent
+    repository: busybox
+    tag: 1.32
+  securityContext:
+    allowPrivilegeEscalation: false
+    runAsGroup: 1000
+    runAsNonRoot: true
+    runAsUser: 1000
+
+otelExporter:
+  endpoint: "http://jaeger-collector.opentelemetry-operator:4318/v1/traces"
+
+# Deployment configuration
+dnsPolicy: ""  # ClusterFirst
+automountServiceAccountToken: ""
+tolerations: {}
+affinity: {}
+replicas: 1
+podSecurityContext:
+  fsGroup: 1001
+schedulerName: ""
+nodeSelector: {}

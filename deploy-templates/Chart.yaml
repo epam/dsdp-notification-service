@@ -1,0 +1,11 @@
+apiVersion: v2
+description: ddm-notification-service
+home: MDDA-BPD
+appVersion: 0.0.1
+sources:
+  - https://github.com
+maintainers:
+  - name: mdda-bpd
+name: ddm-notification-service
+type: application
+version: 0.0.1

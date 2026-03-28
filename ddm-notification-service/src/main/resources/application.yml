@@ -1,0 +1,90 @@
+notifications:
+  enabled: true
+
+data-platform:
+  kafka:
+    enabled: ${notifications.enabled}
+    consumer:
+      enabled: true
+      group-id: notifications-service
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      error-handler:
+        enabled-dlq: true
+      custom-config:
+        "[retry.backoff.ms]": 10000
+        "[spring.deserializer.key.delegate.class]": org.apache.kafka.common.serialization.StringDeserializer
+        "[spring.deserializer.value.delegate.class]": org.springframework.kafka.support.serializer.JsonDeserializer
+        "[isolation.level]": read_committed
+    producer:
+      enabled: true
+    topics:
+      user-notifications: user-notifications
+      email-notifications: email-notifications
+      inbox-notifications: inbox-notifications
+    topic-properties:
+      creation:
+        enabled: true
+        enabled-dlq: true
+
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  cache:
+    type: caffeine
+    caffeine:
+      spec: expireAfterAccess=2h
+  application:
+    name: ddm-notification-service
+
+management:
+  tracing:
+    baggage:
+      correlation:
+        enabled: true
+        fields: x-request-id
+      remote-fields: x-request-id
+    enabled: true
+    sampling:
+      probability: 1.0
+    propagation:
+      type: ["w3c", "b3"]
+  endpoints:
+    web:
+      exposure:
+        include: 'health'
+  endpoint:
+    health:
+      enabled: true
+      show-details: always
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState, db, webServices
+    loggers:
+      enabled: true
+    prometheus:
+      enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+    kafka:
+      enabled: false
+    kubernetes:
+      enabled: false
+    webservices:
+      readiness:
+        services:
+          - ${user-settings-service.url}/actuator/health
+          - ${keycloak.url}
+
+platform:
+  logging:
+    aspect:
+      enabled: false
+
