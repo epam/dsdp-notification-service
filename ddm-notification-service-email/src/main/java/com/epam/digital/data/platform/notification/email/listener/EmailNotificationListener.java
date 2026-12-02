@@ -39,8 +39,10 @@ public class EmailNotificationListener extends
       groupId = "\u0023{kafkaProperties.consumer.groupId}",
       containerFactory = "concurrentKafkaListenerContainerFactory")
   public void notify(EmailNotificationMessageDto message) {
-    log.info("Kafka event received");
+    var context = message.getContext();
+    var businessProcessInstanceId = context != null ? context.getBusinessProcessInstanceId() : null;
+    log.debug("Kafka event received, businessProcessInstanceId={}", businessProcessInstanceId);
     sendNotification(message, Channel.EMAIL);
-    log.info("Kafka event processed");
+    log.debug("Kafka event processed, businessProcessInstanceId={}", businessProcessInstanceId);
   }
 }

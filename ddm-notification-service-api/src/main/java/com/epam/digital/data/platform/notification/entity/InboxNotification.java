@@ -15,26 +15,37 @@
  */
 package com.epam.digital.data.platform.notification.entity;
 
+import com.epam.digital.data.platform.notification.dto.NotificationCategory;
+import com.epam.digital.data.platform.notification.dto.NotificationStatus;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.hibernate.type.SqlTypes;
 
 @Data
 @Entity
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "inbox_notification", schema = "public")
+@Table(name = "inbox_notification", schema = "public", indexes = {
+    @Index(name = "idx_inbox_notification_recipient_created",
+        columnList = "recipient_id, created_at")
+})
 public class InboxNotification {
 
   @Id
@@ -48,4 +59,11 @@ public class InboxNotification {
   private LocalDateTime createdAt;
   @UpdateTimestamp
   private LocalDateTime updatedAt;
+  @Enumerated(EnumType.STRING)
+  private NotificationCategory category;
+  @Enumerated(EnumType.STRING)
+  private NotificationStatus status;
+  private String type;
+  @JdbcTypeCode(SqlTypes.JSON)
+  private Map<String, Object> data;
 }

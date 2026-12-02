@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.epam.digital.data.platform.notification.exception.ParsingException;
 import com.epam.digital.data.platform.notification.inbox.util.TestUtils;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -32,7 +32,7 @@ class TokenParserServiceTest {
 
   @BeforeEach
   void init() {
-    this.tokenParserService = new TokenParserService(new ObjectMapper());
+    this.tokenParserService = new TokenParserService(JsonMapper.builder().build());
   }
 
   @Test

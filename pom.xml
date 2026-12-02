@@ -7,7 +7,8 @@
   <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>3.5.5</version>
+    <version>4.1.2</version>
+    <relativePath/>
   </parent>
 
   <groupId>com.epam.digital.data.platform</groupId>
@@ -26,33 +27,42 @@
   </modules>
 
   <properties>
+    <java.version>21</java.version>
+
     <ddm-starter-audit.version>1.0.0-SNAPSHOT</ddm-starter-audit.version>
     <ddm-starter-actuator.version>1.0.0-SNAPSHOT</ddm-starter-actuator.version>
     <ddm-starter-logger.version>1.0.0-SNAPSHOT</ddm-starter-logger.version>
     <ddm-starter-kafka.version>1.0.0-SNAPSHOT</ddm-starter-kafka.version>
+    <ddm-starter-error-handler.version>1.0.0-SNAPSHOT</ddm-starter-error-handler.version>
     <ddm-starter-database.version>1.0.0-SNAPSHOT</ddm-starter-database.version>
     <ddm-starter-security.version>1.0.0-SNAPSHOT</ddm-starter-security.version>
     <ddm-idm-client.version>1.0.0-SNAPSHOT</ddm-idm-client.version>
     <ddm-data-factory-client.version>1.0.0-SNAPSHOT</ddm-data-factory-client.version>
-    <settings.model.version>1.0.0-SNAPSHOT</settings.model.version>
-    <greenmail-junit5.version>1.6.10</greenmail-junit5.version>
-    <awaitility.version>4.0.2</awaitility.version>
-    <wiremock.version>3.3.1</wiremock.version>
-    <nimbus-jose-jwt.version>10.0.2</nimbus-jose-jwt.version>
-    <spring-boot.version>3.5.5</spring-boot.version>
-    <spring-cloud-dependencies.version>2025.0.0</spring-cloud-dependencies.version>
-    <springdoc.openapi.ui.version>2.8.15</springdoc.openapi.ui.version>
-    <commons-compress.version>1.26.1</commons-compress.version>
-    <json-path.version>2.9.0</json-path.version>
-    <postgresql.version>42.7.9</postgresql.version>
+    <user-settings-model.version>1.0.0-SNAPSHOT</user-settings-model.version>
+
+    <greenmail-junit5.version>2.1.9</greenmail-junit5.version>
+    <nimbus-jose-jwt.version>10.9.1</nimbus-jose-jwt.version>
+    <spring-boot.version>4.1.2</spring-boot.version>
+    <spring-cloud.version>2025.1.4</spring-cloud.version>
+    <springdoc.openapi.ui.version>3.1.1</springdoc.openapi.ui.version>
+
+    <!-- Explicit dependency versions: unmanaged libraries or newer security fixes. -->
+    <bouncycastle-bom.version>1.86.1</bouncycastle-bom.version>
   </properties>
 
   <dependencyManagement>
     <dependencies>
       <dependency>
+        <groupId>org.bouncycastle</groupId>
+        <artifactId>bc-jdk18on-bom</artifactId>
+        <version>${bouncycastle-bom.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+      <dependency>
         <groupId>org.springframework.cloud</groupId>
         <artifactId>spring-cloud-dependencies</artifactId>
-        <version>${spring-cloud-dependencies.version}</version>
+        <version>${spring-cloud.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
@@ -70,6 +80,11 @@
         <groupId>com.epam.digital.data.platform</groupId>
         <artifactId>ddm-starter-actuator</artifactId>
         <version>${ddm-starter-actuator.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>com.epam.digital.data.platform</groupId>
+        <artifactId>ddm-starter-error-handler</artifactId>
+        <version>${ddm-starter-error-handler.version}</version>
       </dependency>
       <dependency>
         <groupId>com.epam.digital.data.platform</groupId>
@@ -94,7 +109,7 @@
       <dependency>
         <groupId>com.epam.digital.data.platform</groupId>
         <artifactId>user-settings-model</artifactId>
-        <version>${settings.model.version}</version>
+        <version>${user-settings-model.version}</version>
       </dependency>
       <dependency>
         <groupId>com.epam.digital.data.platform</groupId>
@@ -114,16 +129,6 @@
         </exclusions>
       </dependency>
       <dependency>
-        <groupId>com.jayway.jsonpath</groupId>
-        <artifactId>json-path</artifactId>
-        <version>${json-path.version}</version>
-      </dependency>
-      <dependency>
-        <groupId>org.apache.commons</groupId>
-        <artifactId>commons-compress</artifactId>
-        <version>${commons-compress.version}</version>
-      </dependency>
-      <dependency>
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
         <version>${springdoc.openapi.ui.version}</version>
@@ -138,11 +143,6 @@
         <artifactId>greenmail-junit5</artifactId>
         <version>${greenmail-junit5.version}</version>
       </dependency>
-      <dependency>
-        <groupId>org.wiremock</groupId>
-        <artifactId>wiremock-standalone</artifactId>
-        <version>${wiremock.version}</version>
-      </dependency>
     </dependencies>
   </dependencyManagement>
 
@@ -150,6 +150,7 @@
     <dependency>
       <groupId>org.projectlombok</groupId>
       <artifactId>lombok</artifactId>
+      <scope>provided</scope>
     </dependency>
   </dependencies>
 
@@ -204,7 +205,6 @@
       <plugin>
         <groupId>org.cyclonedx</groupId>
         <artifactId>cyclonedx-maven-plugin</artifactId>
-        <version>2.7.10</version>
         <configuration>
           <outputName>bom-dt</outputName>
         </configuration>

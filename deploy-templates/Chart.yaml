@@ -1,11 +1,11 @@
 apiVersion: v2
 description: ddm-notification-service
-home: MDDA-BPD
+home: https://github.com/epam/dsdp-notification-service
 appVersion: 0.0.1
 sources:
-  - https://github.com
+  - https://github.com/epam/dsdp-notification-service
 maintainers:
-  - name: mdda-bpd
+  - name: DEV Team
 name: ddm-notification-service
 type: application
 version: 0.0.1

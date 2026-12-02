@@ -38,8 +38,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
@@ -99,6 +99,64 @@ class InboxNotificationControllerTest {
 
   @Test
   @SneakyThrows
+  void shouldReturnOnlyAcknowledgedNotificationsWhenParamIsTrue() {
+    prefillData();
+    var acknowledged = inboxNotificationRepository.save(
+        InboxNotification.builder()
+            .subject("acked-subject")
+            .message("acked-message")
+            .recipientId("496fd2fd-3497-4391-9ead-41410522d06f")
+            .createdAt(LocalDateTime.now())
+            .isAcknowledged(true)
+            .build());
+
+    mockMvc
+        .perform(
+            get(BASE_URL)
+                .queryParam("limit", "10")
+                .queryParam("offset", "0")
+                .queryParam("acknowledged", "true")
+                .header("X-Access-Token", TOKEN)
+                .contentType(MediaType.APPLICATION_JSON))
+        .andExpectAll(
+            status().isOk(),
+            content().contentType(MediaType.APPLICATION_JSON),
+            jsonPath("$.length()", is(1)),
+            jsonPath("$.[0].id", is(acknowledged.getId().toString())),
+            jsonPath("$.[0].isAcknowledged", is(true)));
+  }
+
+  @Test
+  @SneakyThrows
+  void shouldReturnOnlyUnacknowledgedNotificationsWhenParamIsFalse() {
+    var unacknowledged = prefillData();
+    inboxNotificationRepository.save(
+        InboxNotification.builder()
+            .subject("acked-subject")
+            .message("acked-message")
+            .recipientId("496fd2fd-3497-4391-9ead-41410522d06f")
+            .createdAt(LocalDateTime.now())
+            .isAcknowledged(true)
+            .build());
+
+    mockMvc
+        .perform(
+            get(BASE_URL)
+                .queryParam("limit", "10")
+                .queryParam("offset", "0")
+                .queryParam("acknowledged", "false")
+                .header("X-Access-Token", TOKEN)
+                .contentType(MediaType.APPLICATION_JSON))
+        .andExpectAll(
+            status().isOk(),
+            content().contentType(MediaType.APPLICATION_JSON),
+            jsonPath("$.length()", is(1)),
+            jsonPath("$.[0].id", is(unacknowledged.getId().toString())),
+            jsonPath("$.[0].isAcknowledged", is(false)));
+  }
+
+  @Test
+  @SneakyThrows
   void shouldValidUpdateNotificationState() {
     var inboxNotification = prefillData();
 
@@ -110,6 +168,23 @@ class InboxNotificationControllerTest {
         .andExpectAll(status().isOk());
 
     assertTrue(inboxNotificationRepository.getById(inboxNotification.getId()).isAcknowledged());
+  }
+
+  @Test
+  @SneakyThrows
+  void shouldExcludeEmptyDataFieldFromResponse() {
+    prefillData();
+
+    mockMvc
+        .perform(
+            get(BASE_URL)
+                .queryParam("limit", "10")
+                .queryParam("offset", "0")
+                .header("X-Access-Token", TOKEN)
+                .contentType(MediaType.APPLICATION_JSON))
+        .andExpectAll(
+            status().isOk(),
+            jsonPath("$.[0].data").doesNotExist());
   }
 
   private InboxNotification prefillData() {

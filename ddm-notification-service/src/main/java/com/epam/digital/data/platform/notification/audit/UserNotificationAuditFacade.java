@@ -22,22 +22,27 @@ import com.epam.digital.data.platform.notification.dto.audit.AuditResultDto;
 import com.epam.digital.data.platform.notification.dto.audit.DeliveryAuditDto;
 import com.epam.digital.data.platform.settings.model.dto.Channel;
 import com.epam.digital.data.platform.starter.audit.model.AuditSourceInfo;
+import com.epam.digital.data.platform.starter.audit.model.AuditUserInfo;
 import com.epam.digital.data.platform.starter.audit.model.EventType;
 import com.epam.digital.data.platform.starter.audit.model.Operation;
 import com.epam.digital.data.platform.starter.audit.model.Status;
 import com.epam.digital.data.platform.starter.audit.model.Step;
 import com.epam.digital.data.platform.starter.audit.service.AbstractAuditFacade;
 import com.epam.digital.data.platform.starter.audit.service.AuditService;
+import com.epam.digital.data.platform.starter.security.jwt.JwtSecurityContextUtils;
 import java.time.Clock;
-import java.util.Objects;
 import org.slf4j.MDC;
 
 public class UserNotificationAuditFacade extends AbstractAuditFacade {
 
-  private static final String MDC_TRACE_ID_HEADER = "traceId";
+   private static final String MDC_TRACE_ID_HEADER = "traceId";
 
-  public UserNotificationAuditFacade(AuditService auditService, String appName, Clock clock) {
+  private final JwtSecurityContextUtils jwtSecurityContextUtils;
+
+  public UserNotificationAuditFacade(AuditService auditService, String appName,
+                                     Clock clock, JwtSecurityContextUtils jwtSecurityContextUtils) {
     super(auditService, appName, clock);
+    this.jwtSecurityContextUtils = jwtSecurityContextUtils;
   }
 
   public void sendAuditOnFailure(Channel channel, UserNotificationMessageDto notification, Step step,
@@ -48,12 +53,50 @@ public class UserNotificationAuditFacade extends AbstractAuditFacade {
         channel, notification);
   }
 
+  public void sendAuditOnSuccess(Channel channel, UserNotificationMessageDto notification) {
+    this.sendNotificationAudit(EventType.SYSTEM_EVENT,
+        Operation.SEND_USER_NOTIFICATION.name(), Step.AFTER.name(),
+        AuditResultDto.builder().status(Status.SUCCESS.name()).build(),
+        channel, notification);
+  }
+
+  public void sendAuditOnValidationFailure(
+      UserNotificationMessageDto notification, String failureReason) {
+    this.sendNotificationAudit(
+        EventType.SYSTEM_EVENT,
+        Operation.SEND_USER_NOTIFICATION.name(),
+        Step.BEFORE.name(),
+        AuditResultDto.builder()
+            .status(Status.FAILURE.name())
+            .failureReason(failureReason)
+            .build(),
+        null,
+        notification
+    );
+  }
+
   private void sendNotificationAudit(EventType eventType, String action, String step,
-      AuditResultDto result, Channel channel, UserNotificationMessageDto notificationDto) {
-    var event = createBaseAuditEvent(
-        eventType, action, MDC.get(MDC_TRACE_ID_HEADER));
+                                     AuditResultDto result, Channel channel, UserNotificationMessageDto notificationDto) {
+    var event = createBaseAuditEvent(eventType, action, MDC.get(MDC_TRACE_ID_HEADER));
+    
+    String userKeycloakId = jwtSecurityContextUtils.getKeycloakUserId().orElse(null);
+    if (userKeycloakId != null) {
+      var userInfo = AuditUserInfo.AuditUserInfoBuilder
+          .anAuditUserInfo()
+          .userKeycloakId(userKeycloakId)
+          .build();
+      event.setUserInfo(userInfo);
+    }
     var context = auditService.createContext(action, step, null, null, null, result.getStatus());
-    context.put("notification", notificationDto);
+
+    if (notificationDto != null && notificationDto.getRecipients() != null) {
+      context.put("recipientCount", notificationDto.getRecipients().size());
+    }
+
+    if (notificationDto != null && notificationDto.getNotification() != null) {
+      context.put("templateName", notificationDto.getNotification().getTemplateName());
+    }
+
     context.put("delivery", DeliveryAuditDto.builder()
         .failureReason(result.getFailureReason())
         .status(result.getStatus())
@@ -61,8 +104,10 @@ public class UserNotificationAuditFacade extends AbstractAuditFacade {
         .build());
     event.setContext(context);
 
-    event.setSourceInfo(Objects.nonNull(notificationDto) ?
-        toAuditSourceDto(notificationDto.getContext()) : null);
+    event.setSourceInfo(
+        notificationDto != null && notificationDto.getContext() != null
+            ? toAuditSourceDto(notificationDto.getContext())
+            : null);
 
     auditService.sendAudit(event.build());
   }

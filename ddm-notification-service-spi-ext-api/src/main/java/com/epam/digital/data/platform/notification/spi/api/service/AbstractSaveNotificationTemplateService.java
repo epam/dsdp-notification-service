@@ -29,7 +29,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -64,10 +63,10 @@ public abstract class AbstractSaveNotificationTemplateService
         .build();
   }
 
-  protected List<NotificationTemplateAttribute> saveAttributes(UUID templateId,
+  protected List<NotificationTemplateAttribute> saveAttributes(NotificationTemplate template,
       SaveNotificationTemplateInputDto inputDto) {
     var existingAttributes =
-        notificationTemplateAttributeRepository.findByTemplateId(templateId).stream()
+        notificationTemplateAttributeRepository.findByTemplateId(template.getId()).stream()
             .collect(
                 Collectors.toMap(
                     NotificationTemplateAttribute::getName,
@@ -85,7 +84,7 @@ public abstract class AbstractSaveNotificationTemplateService
       var existingAttrEntity = existingAttributes.get(name);
       if (existingAttrEntity == null) {
         var newAttr = new NotificationTemplateAttribute();
-        newAttr.setTemplateId(templateId);
+        newAttr.setTemplate(template);
         newAttr.setName(name);
         newAttr.setValue(newValue);
         existingAttributes.put(name, notificationTemplateAttributeRepository.save(newAttr));
@@ -99,6 +98,6 @@ public abstract class AbstractSaveNotificationTemplateService
         .filter(attr -> newAttributes.get(attr.getName()) == null)
         .collect(Collectors.toList());
     notificationTemplateAttributeRepository.deleteAll(outdatedAttributes);
-    return new ArrayList<>(notificationTemplateAttributeRepository.findByTemplateId(templateId));
+    return new ArrayList<>(notificationTemplateAttributeRepository.findByTemplateId(template.getId()));
   }
 }

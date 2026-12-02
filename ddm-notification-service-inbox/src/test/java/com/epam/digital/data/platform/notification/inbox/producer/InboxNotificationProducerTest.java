@@ -86,6 +86,7 @@ class InboxNotificationProducerTest {
             .language(language)
             .build();
     when(inboxNotificationTemplateService.getTitleBySearchParams(searchParams)).thenReturn(title);
+    when(inboxNotificationTemplateService.getTypeBySearchParams(searchParams)).thenReturn(null);
 
     producer.send(recipient, userNotificationMsg);
 
@@ -94,6 +95,7 @@ class InboxNotificationProducerTest {
         .notification(NotificationDto.builder()
             .message(inboxBody)
             .subject(title)
+            .type("text")
             .build())
         .build();
     verify(kafkaTemplate, times(1)).send(topic, expectedMessage);

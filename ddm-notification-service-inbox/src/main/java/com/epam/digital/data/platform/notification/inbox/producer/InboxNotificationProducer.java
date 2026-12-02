@@ -53,11 +53,13 @@ public class InboxNotificationProducer extends
       UserNotificationMessageDto message) {
     String messageBody;
     String title;
+    String type;
     try {
       messageBody =
           inboxNotificationService.prepareInboxBody(
               message.getNotification(), recipient.getParameters());
       title = getTitle(message);
+      type = getType(message);
     } catch (NotificationTemplateNotFoundException e) {
       log.warn(
           "Notification template not found for template: {}. '{}' Notification won't be delivered.",
@@ -71,6 +73,10 @@ public class InboxNotificationProducer extends
         .notification(NotificationDto.builder()
             .subject(title)
             .message(messageBody)
+            .category(message.getNotification().getCategory())
+            .status(message.getNotification().getStatus())
+            .type(type)
+            .data(message.getNotification().getData())
             .build())
         .build();
   }

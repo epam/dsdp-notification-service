@@ -23,6 +23,11 @@ data:
         web:
           exposure:
             include: '*'
+      endpoint:
+        health:
+          show-details: always
+        loggers:
+          access: read-only
       tracing:
         sampling:
           probability: 1.0
@@ -30,14 +35,24 @@ data:
       endpoints:
         web:
           exposure:
-            include: 'health, prometheus, prometheus-text'
+            include: 'health, prometheus'
+      endpoint:
+        health:
+          show-details: when-authorized
+        loggers:
+          access: read-only
       tracing:
         sampling:
           probability: {{ .Values.config.tracing.samplingProbability }}
     {{- end }}
-      otlp:
+    {{- if .Values.jaegerTracing.enabled }}
+      opentelemetry:
+        enabled: true
         tracing:
-          endpoint: {{ .Values.otelExporter.endpoint }}
+          export:
+            otlp:
+              endpoint: {{ .Values.otelExporter.endpoint }}
+    {{- end }}
 
     data-platform:
       kafka:
@@ -68,7 +83,7 @@ data:
           email-notifications: {{ .Values.clusterName }}-{{ .Release.Namespace }}-email-notifications
           inbox-notifications: {{ .Values.clusterName }}-{{ .Release.Namespace }}-inbox-notifications
       datasource:
-        url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}?ApplicationName={{ include "ddm-notification-service.name" . }}${DB_URL_PROPERTIES}
+        url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}?ApplicationName={{ include "ddm-notification-service.name" . }}${DB_URL_PROPERTIES:}
         username: ${DB_USERNAME}
         password: ${DB_PASSWORD}
       connection-timeout: {{ (index .Values.config "data-platform").datasource.connectionTimeout }}
@@ -82,7 +97,7 @@ data:
         client-secret: ${KEYCLOAK_MYGOV_BIZ_CLIENT_SECRET}
       {{- if .Values.keycloak.officerPortal.enabled }}
       officer-user:
-        realm: mock-realm
+        realm: {{ template "keycloak.realm.officer" . }}
         client-id: {{ .Values.keycloak.officerClient.clientName }}
         client-secret: ${KEYCLOAK_OFFICER_REALM_ADMIN_CLIENT_SECRET}
       {{- end }}
@@ -105,6 +120,8 @@ data:
           truststore-certificate: ${KAFKA_CLUSTER_TRUSTSTORE}
 
     spring:
+      cloud:
+        openfeign: {{- toYaml .Values.config.spring.cloud.openfeign | nindent 10 }}
       mail:
         host: ${SMTP_HOST}
         port: ${SMTP_PORT}
@@ -169,8 +186,16 @@ data:
         address: ${SMTP_FROM_EMAIL}
       inbox:
         enabled: true
+      template:
+        time-zone: {{ index .Values.notifications.template "time-zone" }}
 
     {{- if .Values.global.language }}
     locale:
       language: {{ .Values.global.language }}
     {{- end }}
+
+    springdoc:
+      api-docs:
+        enabled: {{ eq .Values.global.deploymentMode "development" }}
+      swagger-ui:
+        enabled: {{ eq .Values.global.deploymentMode "development" }}

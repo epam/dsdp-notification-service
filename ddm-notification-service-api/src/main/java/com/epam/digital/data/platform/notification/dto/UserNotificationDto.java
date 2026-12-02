@@ -20,6 +20,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import java.util.Map;
 
 @Data
 @Builder
@@ -31,4 +32,8 @@ public class UserNotificationDto {
   private String templateName;
   private boolean ignoreChannelPreferences;
   private String language;
+  private NotificationCategory category;
+  private NotificationStatus status;
+  private String type;
+  private Map<String, Object> data;
 }

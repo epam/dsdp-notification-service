@@ -16,10 +16,14 @@
 
 package com.epam.digital.data.platform.notification.dto.audit;
 
+import com.epam.digital.data.platform.notification.dto.NotificationCategory;
+import com.epam.digital.data.platform.notification.dto.NotificationStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.util.Map;
 
 @Data
 @Builder
@@ -29,4 +33,8 @@ public class NotificationDto {
 
   private String subject;
   private String message;
+  private NotificationCategory category;
+  private NotificationStatus status;
+  private String type;
+  private Map<String, Object> data;
 }

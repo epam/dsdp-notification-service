@@ -39,7 +39,7 @@ public abstract class AbstractNotificationListener<T extends NotificationMessage
       notificationAuditFacade.sendAuditOnSuccess(channel, message);
     } catch (RuntimeException exception) {
       notificationAuditFacade.sendAuditOnFailure(channel, message, Step.AFTER,
-          exception.getMessage());
+          "Failed to deliver notification");
       throw new NotificationException(exception.getMessage(), exception);
     }
   }

@@ -63,6 +63,17 @@ public abstract class AbstractNotificationProducer<T extends NotificationMessage
         : title;
   }
 
+  public String getType(UserNotificationMessageDto message) {
+    var titleSearchParams =
+          NotificationTemplateSearchParams.builder()
+                .templateName(message.getNotification().getTemplateName())
+                .channel(getChannel())
+                .language(message.getNotification().getLanguage())
+                .build();
+    var type = notificationTemplateService.getTypeBySearchParams(titleSearchParams);
+    return Objects.isNull(type) ? "text" : type;
+  }
+
   @Override
   public ChannelObject getChannelObject(List<ChannelObject> channelObjectList) {
     return channelObjectList.stream()

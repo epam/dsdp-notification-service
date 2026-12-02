@@ -35,13 +35,14 @@ public class InboxControllerTestConfig {
   @Bean
   public InboxNotificationService inboxNotificationService(
       @Qualifier("inboxNotificationTemplateService") NotificationTemplateService<String> inboxNotificationTemplateService,
-      FreemarkerTemplateResolver inboxFreemarkerTemplateResolver,
+      @Qualifier("plainTextTemplateResolver")
+      FreemarkerTemplateResolver plainTextTemplateResolver,
       InboxNotificationRepository inboxNotificationRepository,
       TokenParserService tokenParserService,
       IdmServiceProvider idmServiceProvider) {
     return new InboxNotificationService(
         inboxNotificationTemplateService,
-        inboxFreemarkerTemplateResolver,
+        plainTextTemplateResolver,
         inboxNotificationRepository,
         tokenParserService,
         idmServiceProvider);

@@ -18,7 +18,6 @@ package com.epam.digital.data.platform.notification.listener;
 
 import com.epam.digital.data.platform.notification.BaseKafkaIT;
 import com.epam.digital.data.platform.notification.audit.UserNotificationAuditFacade;
-import com.epam.digital.data.platform.notification.core.repository.CoreNotificationTemplateRepository;
 import com.epam.digital.data.platform.notification.dto.NotificationContextDto;
 import com.epam.digital.data.platform.notification.dto.Recipient;
 import com.epam.digital.data.platform.notification.dto.Recipient.RecipientRealm;
@@ -34,8 +33,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.util.List;
 import java.util.Map;
@@ -59,9 +58,9 @@ class UserNotificationListenerOnDisabledChannelIT extends BaseKafkaIT {
   private WireMockServer userSettingsWireMock;
   @Autowired
   private WireMockServer keycloakWireMock;
-  @SpyBean
+  @MockitoSpyBean
   private UserNotificationListener listener;
-  @SpyBean
+  @MockitoSpyBean
   private UserNotificationAuditFacade userNotificationAuditFacade;
 
   @BeforeEach
@@ -109,7 +108,7 @@ class UserNotificationListenerOnDisabledChannelIT extends BaseKafkaIT {
                       Channel.INBOX,
                       userNotificationMessage,
                       Step.AFTER,
-                      "Notification template 'template-id' not found neither for specified lang, default lang or default template");
+                  "Failed to send notification to channel");
     });
   }
 

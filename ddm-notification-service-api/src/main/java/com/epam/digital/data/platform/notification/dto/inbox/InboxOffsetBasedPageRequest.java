@@ -15,6 +15,7 @@
  */
 package com.epam.digital.data.platform.notification.dto.inbox;
 
+import com.epam.digital.data.platform.notification.exception.InvalidPageRequestException;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -28,10 +29,10 @@ public class InboxOffsetBasedPageRequest implements Pageable {
 
   public InboxOffsetBasedPageRequest(int limit, int offset) {
     if (limit < 1) {
-      throw new IllegalArgumentException("Limit must not be less than one!");
+      throw new InvalidPageRequestException("Limit must not be less than one!");
     }
     if (offset < 0) {
-      throw new IllegalArgumentException("Offset index must not be less than zero!");
+      throw new InvalidPageRequestException("Offset index must not be less than zero!");
     }
     this.limit = limit;
     this.offset = offset;

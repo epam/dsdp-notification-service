@@ -25,6 +25,8 @@ public interface NotificationTemplateService<T> {
 
   String getTitleBySearchParams(NotificationTemplateSearchParams searchParams);
 
+  String getTypeBySearchParams(NotificationTemplateSearchParams searchParams);
+
   NotificationTemplate getTemplateBySearchParams(NotificationTemplateSearchParams searchParams);
 
 }

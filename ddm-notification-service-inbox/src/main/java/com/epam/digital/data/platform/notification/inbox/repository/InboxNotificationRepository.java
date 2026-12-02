@@ -16,6 +16,7 @@
 
 package com.epam.digital.data.platform.notification.inbox.repository;
 
+import com.epam.digital.data.platform.notification.dto.NotificationCategory;
 import com.epam.digital.data.platform.notification.entity.InboxNotification;
 import java.util.List;
 import java.util.UUID;
@@ -27,4 +28,13 @@ import org.springframework.stereotype.Repository;
 public interface InboxNotificationRepository extends JpaRepository<InboxNotification, UUID> {
 
   List<InboxNotification> findByRecipientId(String recipientId, Pageable pageable);
+
+  List<InboxNotification> findByRecipientIdAndIsAcknowledged(String recipientId,
+      boolean isAcknowledged, Pageable pageable);
+
+  List<InboxNotification> findByRecipientIdAndCategory(String recipientId,
+      NotificationCategory category, Pageable pageable);
+
+  List<InboxNotification> findByRecipientIdAndIsAcknowledgedAndCategory(String recipientId,
+      boolean isAcknowledged, NotificationCategory category, Pageable pageable);
 }

@@ -18,6 +18,7 @@ package com.epam.digital.data.platform.notification.inbox.service;
 
 import com.epam.digital.data.platform.notification.core.service.IdmServiceProvider;
 import com.epam.digital.data.platform.notification.core.template.FreemarkerTemplateResolver;
+import com.epam.digital.data.platform.notification.dto.NotificationCategory;
 import com.epam.digital.data.platform.notification.dto.UserNotificationDto;
 import com.epam.digital.data.platform.notification.dto.inbox.InboxNotificationMessageDto;
 import com.epam.digital.data.platform.notification.dto.inbox.InboxNotificationResponseDto;
@@ -62,26 +63,47 @@ public class InboxNotificationService implements NotificationService<InboxNotifi
             .subject(message.getNotification().getSubject())
             .message(message.getNotification().getMessage())
             .recipientId(user.getId())
+            .category(message.getNotification().getCategory())
+            .status(message.getNotification().getStatus())
+            .type(message.getNotification().getType())
+            .data(message.getNotification().getData())
             .build());
     log.info("Inbox notification was sent - saved in database");
   }
 
   public List<InboxNotificationResponseDto> getInboxNotifications(
       String accessToken,
-      Pageable pageable) {
+      Pageable pageable,
+      Boolean acknowledged,
+      NotificationCategory category) {
 
     JwtClaims jwtClaims = tokenParserService.parseClaims(accessToken);
 
-    List<InboxNotification> byRecipientId = inboxNotificationRepository.findByRecipientId(
-        jwtClaims.getSubject(), pageable);
+    List<InboxNotification> byRecipientId;
+    if (acknowledged != null && category != null) {
+      byRecipientId = inboxNotificationRepository.findByRecipientIdAndIsAcknowledgedAndCategory(
+          jwtClaims.getSubject(), acknowledged, category, pageable);
+    } else if (acknowledged != null) {
+      byRecipientId = inboxNotificationRepository.findByRecipientIdAndIsAcknowledged(
+          jwtClaims.getSubject(), acknowledged, pageable);
+    } else if (category != null) {
+      byRecipientId = inboxNotificationRepository.findByRecipientIdAndCategory(
+          jwtClaims.getSubject(), category, pageable);
+    } else {
+      byRecipientId = inboxNotificationRepository.findByRecipientId(jwtClaims.getSubject(), pageable);
+    }
 
     return byRecipientId.stream().map(inboxNotification ->
         InboxNotificationResponseDto.builder()
             .id(inboxNotification.getId())
             .subject(inboxNotification.getSubject())
             .message(inboxNotification.getMessage())
-            .isAcknowledged(inboxNotification.isAcknowledged())
+            .acknowledged(inboxNotification.isAcknowledged())
             .createdAt(inboxNotification.getCreatedAt())
+            .category(inboxNotification.getCategory())
+            .status(inboxNotification.getStatus())
+            .type(inboxNotification.getType())
+            .data(inboxNotification.getData())
             .build()).collect(Collectors.toList());
   }
 

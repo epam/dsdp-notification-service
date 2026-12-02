@@ -18,8 +18,8 @@ package com.epam.digital.data.platform.notification.inbox.service;
 
 import com.epam.digital.data.platform.notification.exception.ParsingException;
 import com.epam.digital.data.platform.notification.model.JwtClaims;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 import com.nimbusds.jwt.SignedJWT;
 import java.text.ParseException;
 import org.springframework.stereotype.Service;
@@ -27,17 +27,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class TokenParserService {
 
-  private final ObjectMapper objectMapper;
+  private final JsonMapper jsonMapper;
 
-  public TokenParserService(ObjectMapper objectMapper) {
-    this.objectMapper = objectMapper;
+  public TokenParserService(JsonMapper jsonMapper) {
+    this.jsonMapper = jsonMapper;
   }
 
   public JwtClaims parseClaims(String token) {
     try {
       SignedJWT signedJWT = SignedJWT.parse(token);
-      return objectMapper.readValue(signedJWT.getPayload().toString(), JwtClaims.class);
-    } catch (ParseException | JsonProcessingException e) {
+      return jsonMapper.readValue(signedJWT.getPayload().toString(), JwtClaims.class);
+    } catch (ParseException | JacksonException e) {
       throw new ParsingException("Error while JWT parsing", e);
     }
   }

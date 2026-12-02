@@ -21,14 +21,14 @@ import com.epam.digital.data.platform.notification.config.WireMockContextInitial
 import com.epam.digital.data.platform.notification.core.repository.CoreNotificationTemplateRepository;
 import com.epam.digital.data.platform.notification.dto.client.NotificationTemplateAttributeDto;
 import com.epam.digital.data.platform.notification.dto.client.SaveNotificationTemplateInputDto;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -70,7 +70,7 @@ class NotificationTemplateControllerIT {
   @Autowired
   MockMvc mockMvc;
   @Autowired
-  ObjectMapper objectMapper;
+  JsonMapper jsonMapper;
   @Autowired
   CoreNotificationTemplateRepository notificationTemplateRepository;
 
@@ -89,7 +89,7 @@ class NotificationTemplateControllerIT {
             put(BASE_URL + String.format("/%s:template", channel))
                 .header("X-Access-Token", TOKEN)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(inputDto)))
+                .content(jsonMapper.writeValueAsString(inputDto)))
         .andExpectAll(
             status().isOk(),
             content().contentType(MediaType.APPLICATION_JSON),
@@ -121,7 +121,7 @@ class NotificationTemplateControllerIT {
             put(BASE_URL + "/test:template")
                 .header("X-Access-Token", TOKEN)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(inputDto)))
+                .content(jsonMapper.writeValueAsString(inputDto)))
         .andExpectAll(
             status().is(HttpStatus.INTERNAL_SERVER_ERROR_500),
             content().contentType(MediaType.APPLICATION_JSON));

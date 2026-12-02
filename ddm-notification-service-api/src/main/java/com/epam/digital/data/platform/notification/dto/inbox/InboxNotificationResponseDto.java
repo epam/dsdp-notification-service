@@ -15,9 +15,13 @@
  */
 package com.epam.digital.data.platform.notification.dto.inbox;
 
+import com.epam.digital.data.platform.notification.dto.NotificationCategory;
+import com.epam.digital.data.platform.notification.dto.NotificationStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.time.LocalDateTime;
+import java.util.Map;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -33,8 +37,12 @@ public class InboxNotificationResponseDto {
   private String subject;
   private String message;
   @JsonProperty("isAcknowledged")
-  private boolean isAcknowledged;
+  private boolean acknowledged;
+  @JsonInclude(JsonInclude.Include.NON_EMPTY)
+  private Map<String, Object> data;
+  private NotificationCategory category;
+  private NotificationStatus status;
+  private String type;
   @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
   private LocalDateTime createdAt;
-
 }

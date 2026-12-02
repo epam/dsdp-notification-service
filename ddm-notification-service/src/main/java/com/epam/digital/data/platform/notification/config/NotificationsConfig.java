@@ -25,6 +25,7 @@ import com.epam.digital.data.platform.notification.spi.api.mapper.ChannelMapper;
 import com.epam.digital.data.platform.notification.spi.api.producer.NotificationProducer;
 import com.epam.digital.data.platform.settings.model.dto.Channel;
 import com.epam.digital.data.platform.starter.audit.service.AuditService;
+import com.epam.digital.data.platform.starter.security.jwt.JwtSecurityContextUtils;
 import java.time.Clock;
 import java.util.List;
 import java.util.Map;
@@ -70,8 +71,9 @@ public class NotificationsConfig {
 
   @Bean
   public UserNotificationAuditFacade userNotificationAuditFacade(AuditService auditService,
-      @Value("${spring.application.name}") String appName, Clock clock) {
-    return new UserNotificationAuditFacade(auditService, appName, clock);
+      @Value("${spring.application.name}") String appName,
+      Clock clock, JwtSecurityContextUtils jwtSecurityContextUtils) {
+    return new UserNotificationAuditFacade(auditService, appName, clock,  jwtSecurityContextUtils);
   }
 
   @Bean

@@ -2,39 +2,39 @@
 
 ![Version: 0.0.1](https://img.shields.io/badge/Version-0.0.1-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: 0.0.1](https://img.shields.io/badge/AppVersion-0.0.1-informational?style=flat-square)
 ddm-notification-service
-**Homepage:** <MDDA-BPD>
+**Homepage:** <https://github.com/epam/dsdp-notification-service>
 ## Maintainers
 
 | Name | Email | Url |
 | ---- | ------ | --- |
-| mdda-bpd |  |  |
+| DEV Team |  |  |
 ## Source Code
 
-* <https://github.com>
+* <https://github.com/epam/dsdp-notification-service>
 
 ## Values
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | affinity | object | `{}` |  |
-| auditchecker.enabled | bool | `true` |  |
-| auditchecker.image.pullPolicy | string | `"IfNotPresent"` |  |
-| auditchecker.image.repository | string | `"busybox"` |  |
-| auditchecker.image.tag | float | `1.32` |  |
-| auditchecker.securityContext.allowPrivilegeEscalation | bool | `false` |  |
-| auditchecker.securityContext.runAsGroup | int | `1000` |  |
-| auditchecker.securityContext.runAsNonRoot | bool | `true` |  |
-| auditchecker.securityContext.runAsUser | int | `1000` |  |
 | automountServiceAccountToken | string | `""` |  |
 | autoscaling.hpa.enabled | bool | `false` |  |
 | autoscaling.hpa.maxReplicas | int | `3` |  |
 | autoscaling.hpa.minReplicas | int | `1` |  |
+| certificate.issuerName | string | `""` |  |
+| certificate.kafka.enabled | bool | `false` |  |
+| certificate.postgres.enabled | bool | `false` |  |
 | clusterName | string | `""` |  |
 | config.audit.kafka.schemaRegistryUrl | string | `""` |  |
 | config.data-platform.datasource.connectionTimeout | int | `4000` |  |
 | config.data-platform.datasource.maxPoolSize | int | `10` |  |
 | config.logging.aspect.enabled | bool | `false` |  |
 | config.server.max-http-request-header-size | string | `"32KB"` |  |
+| config.spring.cloud.openfeign.client.config.default.connectTimeout | int | `5000` |  |
+| config.spring.cloud.openfeign.client.config.default.readTimeout | int | `30000` |  |
+| config.spring.cloud.openfeign.httpclient.hc5.enabled | bool | `true` |  |
+| config.spring.cloud.openfeign.httpclient.maxConnections | int | `200` |  |
+| config.spring.cloud.openfeign.httpclient.maxConnectionsPerRoute | int | `50` |  |
 | config.tracing.samplingProbability | float | `0.1` |  |
 | config.ussa.url | string | `"http://user-settings-service-api:8080"` |  |
 | container.extraEnvVars | string | `""` |  |
@@ -47,25 +47,16 @@ ddm-notification-service
 | container.resources | object | `{}` |  |
 | container.securityContext.runAsUser | int | `1001` |  |
 | container.startupProbe | string | `""` |  |
-| dbchecker.enabled | bool | `true` |  |
-| dbchecker.image.pullPolicy | string | `"IfNotPresent"` |  |
-| dbchecker.image.repository | string | `"busybox"` |  |
-| dbchecker.image.tag | float | `1.32` |  |
-| dbchecker.securityContext.allowPrivilegeEscalation | bool | `false` |  |
-| dbchecker.securityContext.runAsGroup | int | `1000` |  |
-| dbchecker.securityContext.runAsNonRoot | bool | `true` |  |
-| dbchecker.securityContext.runAsUser | int | `1000` |  |
 | dnsPolicy | string | `""` |  |
-| eso.enabled | bool | `false` |  |
-| eso.secretStore.kind | string | `"ClusterSecretStore"` |  |
-| eso.secretStore.name | string | `"vault"` |  |
 | extraInitContainers | string | `""` |  |
-| extraTrafficExcludeOutboundPorts | string | `"465,6379,9093,9092,5432,6380,26379,26380"` |  |
+| extraTrafficExcludeOutboundPorts | string | `""` |  |
 | global.deploymentMode | string | `nil` |  |
 | global.deploymentStrategy | string | `"Recreate"` |  |
+| global.drdp.enabled | bool | `false` |  |
 | global.imagePullSecrets | list | `[]` |  |
 | global.imageRegistry | string | `nil` |  |
 | global.language | string | `"en"` |  |
+| image.digest | string | `""` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.pullSecrets[0] | string | `"regcred"` |  |
 | image.repository | string | `"ddm-notification-service"` |  |
@@ -74,6 +65,7 @@ ddm-notification-service
 | istio.sidecar.requestsLimitsEnabled | bool | `true` |  |
 | istio.sidecar.resources.limits | object | `{}` |  |
 | istio.sidecar.resources.requests | object | `{}` |  |
+| jaegerTracing.enabled | bool | `false` |  |
 | kafka.bootstrapServers | string | `""` |  |
 | kafka.clusterName | string | `"kafka-cluster"` |  |
 | kafka.errorHandler.initialInterval | int | `1500` |  |
@@ -85,14 +77,6 @@ ddm-notification-service
 | kafka.secretName | string | `""` |  |
 | kafka.ssl.certType | string | `"PEM"` |  |
 | kafka.ssl.enabled | bool | `true` |  |
-| kafkachecker.enabled | bool | `true` |  |
-| kafkachecker.image.pullPolicy | string | `"IfNotPresent"` |  |
-| kafkachecker.image.repository | string | `"busybox"` |  |
-| kafkachecker.image.tag | float | `1.32` |  |
-| kafkachecker.securityContext.allowPrivilegeEscalation | bool | `false` |  |
-| kafkachecker.securityContext.runAsGroup | int | `1000` |  |
-| kafkachecker.securityContext.runAsNonRoot | bool | `true` |  |
-| kafkachecker.securityContext.runAsUser | int | `1000` |  |
 | keycloak.certificatesEndpoint | string | `"/protocol/openid-connect/certs"` |  |
 | keycloak.mygov-biz-client.clientName | string | `"realm-admin"` |  |
 | keycloak.mygov-biz-client.public | bool | `false` |  |
@@ -101,22 +85,38 @@ ddm-notification-service
 | keycloak.officerClient.clientName | string | `"realm-admin"` |  |
 | keycloak.officerClient.public | bool | `false` |  |
 | keycloak.officerClient.realm | string | `"officer-portal"` |  |
-| keycloak.officerClient.secretName | string | `"keycloak-realm-admin-officer-client-secret"` |  |
+| keycloak.officerClient.secretName | string | `"keycloak-client-realm-admin-realm-officer-secret"` |  |
 | keycloak.officerPortal.enabled | bool | `false` |  |
 | keycloak.realms.admin | string | `"admin"` |  |
 | keycloak.realms.mygov-biz | string | `"mygov-biz-portal"` |  |
+| keycloak.realms.officerPortal | string | `"officer-portal"` |  |
 | keycloak.url | string | `""` |  |
+| logLevel | string | `"info"` |  |
 | nameOverride | string | `""` |  |
+| networkPolicy.enabled | bool | `true` |  |
+| networkPolicy.extraIngressFrom | list | `[]` |  |
+| networkPolicy.ingressFrom[0].podSelector.matchLabels."app.kubernetes.io/name" | string | `"kong"` |  |
+| networkPolicy.ingressFrom[1].podSelector.matchLabels.app | string | `"tekton"` |  |
 | nodeSelector | object | `{}` |  |
 | notifications.email.address | string | `"mock@mail.com"` |  |
+| notifications.template.time-zone | string | `"Europe/Kyiv"` |  |
 | otelExporter.endpoint | string | `"http://jaeger-collector.opentelemetry-operator:4318/v1/traces"` |  |
-| podSecurityContext.fsGroup | int | `1001` |  |
+| podSecurityContext.fsGroup | int | `1000` |  |
+| podSecurityContext.runAsGroup | int | `1000` |  |
+| podSecurityContext.runAsNonRoot | bool | `true` |  |
+| podSecurityContext.runAsUser | int | `1000` |  |
 | postgres.appSecretName | string | `"postgresql-app-secrets"` |  |
 | postgres.database | string | `"notifications"` |  |
 | postgres.databaseOverwrite | string | `""` |  |
 | postgres.host | string | `""` |  |
 | postgres.integrationSecretName | string | `"postgresql-connection-details"` |  |
 | postgres.port | string | `""` |  |
+| postgres.ssl.caFile | string | `"cacert"` |  |
+| postgres.ssl.certFile | string | `"cert"` |  |
+| postgres.ssl.defaultMode | int | `288` |  |
+| postgres.ssl.enabled | bool | `false` |  |
+| postgres.ssl.keyFile | string | `"key_der"` |  |
+| postgres.ssl.mountPath | string | `"/etc/x509/pg"` |  |
 | replicas | int | `1` |  |
 | schedulerName | string | `""` |  |
 | service.nodePort | string | `""` |  |

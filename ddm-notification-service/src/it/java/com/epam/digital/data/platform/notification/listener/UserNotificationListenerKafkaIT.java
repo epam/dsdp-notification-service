@@ -28,7 +28,6 @@ import static org.mockito.Mockito.verify;
 
 import com.epam.digital.data.platform.notification.BaseKafkaIT;
 import com.epam.digital.data.platform.notification.audit.UserNotificationAuditFacade;
-import com.epam.digital.data.platform.notification.core.repository.CoreNotificationTemplateRepository;
 import com.epam.digital.data.platform.notification.dto.NotificationContextDto;
 import com.epam.digital.data.platform.notification.dto.Recipient;
 import com.epam.digital.data.platform.notification.dto.Recipient.RecipientRealm;
@@ -50,7 +49,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 class UserNotificationListenerKafkaIT extends BaseKafkaIT {
 
@@ -60,13 +59,13 @@ class UserNotificationListenerKafkaIT extends BaseKafkaIT {
   private WireMockServer userSettingsWireMock;
   @Autowired
   private WireMockServer keycloakWireMock;
-  @SpyBean
+  @MockitoSpyBean
   private UserNotificationListener listener;
-  @SpyBean
+  @MockitoSpyBean
   private EmailNotificationListener emailNotificationListener;
-  @SpyBean
+  @MockitoSpyBean
   private EmailNotificationAuditFacade emailNotificationAuditFacade;
-  @SpyBean
+  @MockitoSpyBean
   private UserNotificationAuditFacade userNotificationAuditFacade;
 
   @BeforeEach
@@ -129,7 +128,7 @@ class UserNotificationListenerKafkaIT extends BaseKafkaIT {
       verify(emailNotificationAuditFacade, times(1)).sendAuditOnSuccess(Channel.EMAIL,
           emailNotificationMessage);
       verify(userNotificationAuditFacade, times(1)).sendAuditOnFailure(Channel.INBOX,
-          userNotificationMessage, Step.AFTER, "Notification template 'template-id' not found neither for specified lang, default lang or default template");
+          userNotificationMessage, Step.AFTER, "Failed to send notification to channel");
     });
   }
 

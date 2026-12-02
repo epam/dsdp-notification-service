@@ -42,14 +42,16 @@ public class InboxNotificationConfig {
 
   @Bean
   public InboxNotificationService inboxNotificationService(
-      @Qualifier("inboxNotificationTemplateService") NotificationTemplateService<String> inboxNotificationTemplateService,
-      FreemarkerTemplateResolver inboxFreemarkerTemplateResolver,
+      @Qualifier("inboxNotificationTemplateService")
+      NotificationTemplateService<String> inboxNotificationTemplateService,
+      @Qualifier("plainTextTemplateResolver")
+      FreemarkerTemplateResolver plainTextTemplateResolver,
       InboxNotificationRepository inboxNotificationRepository,
       TokenParserService tokenParserService,
       IdmServiceProvider idmServiceProvider) {
     return new InboxNotificationService(
         inboxNotificationTemplateService,
-        inboxFreemarkerTemplateResolver,
+        plainTextTemplateResolver,
         inboxNotificationRepository,
         tokenParserService,
         idmServiceProvider);

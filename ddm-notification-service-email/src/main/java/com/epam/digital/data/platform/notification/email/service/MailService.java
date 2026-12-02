@@ -16,6 +16,8 @@
 
 package com.epam.digital.data.platform.notification.email.service;
 
+import com.epam.digital.data.platform.notification.email.dto.Attachment;
+import com.epam.digital.data.platform.notification.email.dto.EmailRequest;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,7 +54,33 @@ public class MailService {
       javaMailSender.send(message);
       log.info("Email message sent successfully");
     } catch (MessagingException | RuntimeException ex) {
-      log.error("Failed to send email message: {}", ex.getMessage());
+      log.error("Failed to send email message", ex);
+      throw new MailSendException(ex.getMessage(), ex);
+    }
+  }
+
+  public void send(EmailRequest request) {
+    try {
+      var message = javaMailSender.createMimeMessage();
+      var helper = new MimeMessageHelper(message, true);
+
+      helper.setFrom(from);
+      helper.setTo(request.getRecipients().toArray(new String[0]));
+      helper.setSubject(request.getSubject());
+      helper.setText(request.getBody(), true);
+
+      if (request.getAttachments() != null) {
+        for (Attachment attachment : request.getAttachments()) {
+          helper.addAttachment(
+              attachment.getFileName(),
+              attachment.getDataSource()
+          );
+        }
+      }
+      javaMailSender.send(message);
+      log.info("Email message sent successfully");
+    } catch (MessagingException | RuntimeException ex) {
+      log.error("Failed to send email message", ex);
       throw new MailSendException(ex.getMessage(), ex);
     }
   }

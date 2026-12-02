@@ -29,7 +29,6 @@ import org.springframework.kafka.test.utils.ContainerTestUtils;
 
 @Import(TestKafkaConfig.class)
 @EmbeddedKafka(partitions = 1,
-        brokerProperties = {"listeners=PLAINTEXT://localhost:0", "port=0"},
         bootstrapServersProperty = "data-platform.kafka.bootstrap")
 public abstract class BaseKafkaIT extends BaseIT {
 

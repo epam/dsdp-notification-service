@@ -32,8 +32,10 @@ public class UserNotificationListener {
       groupId = "\u0023{kafkaProperties.consumer.groupId}",
       containerFactory = "concurrentKafkaListenerContainerFactory")
   public void notify(UserNotificationMessageDto userNotificationMessageDto) {
-    log.info("Kafka event received");
+    var context = userNotificationMessageDto.getContext();
+    var businessProcessInstanceId = context != null ? context.getBusinessProcessInstanceId() : null;
+    log.debug("Kafka event received, businessProcessInstanceId={}", businessProcessInstanceId);
     userNotificationFacade.sendNotification(userNotificationMessageDto);
-    log.info("Kafka event processed");
+    log.debug("Kafka event processed, businessProcessInstanceId={}", businessProcessInstanceId);
   }
 }

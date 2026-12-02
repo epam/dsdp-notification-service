@@ -1,3 +1,9 @@
+{{- define "ddm-notification-service.certificate.kafkaSecretName" -}}
+{{- printf "%s-client-tls-kafka" (include "ddm-notification-service.name" .) | trunc 63 | trimSuffix "-" -}}
+{{- end }}
+{{- define "ddm-notification-service.certificate.postgresSecretName" -}}
+{{- printf "%s-client-tls-postgres" (include "ddm-notification-service.name" .) | trunc 63 | trimSuffix "-" -}}
+{{- end }}
 {{- define "ddm-notification-service.name" }}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
 {{- end }}
@@ -62,6 +68,10 @@ app.kubernetes.io/instance: {{ printf "%s-config-watcher" .Release.Name }}
 {{- printf "%s-%s" .Release.Namespace (index .Values.keycloak "mygov-biz-client").realm }}
 {{- end }}
 
+{{- define "keycloak.realm.officer" }}
+{{- printf "%s-%s" .Release.Namespace .Values.keycloak.officerClient.realm }}
+{{- end }}
+
 {{- define "keycloak.urlPrefix" }}
 {{- printf "%s%s%s" .Values.keycloak.url "/realms/" .Release.Namespace }}
 {{- end }}
@@ -74,6 +84,10 @@ app.kubernetes.io/instance: {{ printf "%s-config-watcher" .Release.Name }}
 {{- printf "%s-%s" (include "keycloak.urlPrefix" .) .Values.keycloak.realms.admin }}
 {{- end }}
 
+{{- define "issuer.officer-portal" -}}
+{{- printf "%s-%s" (include "keycloak.urlPrefix" .) .Values.keycloak.realms.officerPortal -}}
+{{- end }}
+
 {{- define "jwksUri.mygov-biz" }}
 {{- printf "%s-%s%s" (include "keycloak.urlPrefix" .) (index .Values "keycloak" "realms" "mygov-biz") .Values.keycloak.certificatesEndpoint }}
 {{- end }}
@@ -82,6 +96,9 @@ app.kubernetes.io/instance: {{ printf "%s-config-watcher" .Release.Name }}
 {{- printf "%s-%s%s" (include "keycloak.urlPrefix" .) .Values.keycloak.realms.admin .Values.keycloak.certificatesEndpoint }}
 {{- end }}
 
+{{- define "jwksUri.officer-portal" -}}
+{{- printf "%s-%s%s" (include "keycloak.urlPrefix" .) .Values.keycloak.realms.officerPortal .Values.keycloak.certificatesEndpoint -}}
+{{- end }}
 
 {{- define "ddm-notification-service.istioResources" }}
 {{- if .Values.istio.sidecar.resources.limits.cpu }}

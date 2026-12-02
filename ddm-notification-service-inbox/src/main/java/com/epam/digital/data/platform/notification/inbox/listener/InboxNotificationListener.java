@@ -40,8 +40,10 @@ public class InboxNotificationListener extends
       containerFactory = "concurrentKafkaListenerContainerFactory")
   @Override
   public void notify(InboxNotificationMessageDto message) {
-    log.info("Kafka event received");
+    var context = message.getContext();
+    var businessProcessInstanceId = context != null ? context.getBusinessProcessInstanceId() : null;
+    log.debug("Kafka event received, businessProcessInstanceId={}", businessProcessInstanceId);
     sendNotification(message, Channel.INBOX);
-    log.info("Kafka event processed");
+    log.debug("Kafka event processed, businessProcessInstanceId={}", businessProcessInstanceId);
   }
 }

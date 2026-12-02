@@ -17,11 +17,20 @@
 package com.epam.digital.data.platform.notification.email.service;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import com.epam.digital.data.platform.notification.email.dto.Attachment;
+import com.epam.digital.data.platform.notification.email.dto.EmailRequest;
+import jakarta.activation.DataSource;
+import jakarta.mail.Session;
 import jakarta.mail.internet.MimeMessage;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -35,6 +44,8 @@ class MailServiceTest {
 
   @Mock
   private JavaMailSender javaMailSender;
+  @Mock
+  private DataSource dataSource;
   private MailService mailService;
 
   @BeforeEach
@@ -50,5 +61,67 @@ class MailServiceTest {
         () -> mailService.send("subject", "body", "test@test.com"));
 
     assertThat(exception).isNotNull();
+  }
+
+  @Test
+  void shouldSendEmailRequestSuccessfully() {
+    when(javaMailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+
+    var request = EmailRequest.builder()
+        .subject("subject")
+        .body("body")
+        .recipients(List.of("test@test.com"))
+        .build();
+
+    assertDoesNotThrow(() -> mailService.send(request));
+    verify(javaMailSender).send(any(MimeMessage.class));
+  }
+
+  @Test
+  void shouldSendEmailRequestWithAttachments() {
+    when(javaMailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+
+    var request = EmailRequest.builder()
+        .subject("subject")
+        .body("body")
+        .recipients(List.of("test@test.com"))
+        .attachments(List.of(
+            Attachment.builder().fileName("file.pdf").dataSource(dataSource).build()
+        ))
+        .build();
+
+    assertDoesNotThrow(() -> mailService.send(request));
+    verify(javaMailSender).send(any(MimeMessage.class));
+  }
+
+  @Test
+  void shouldThrowMailSendExceptionForEmailRequest() {
+    when(javaMailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+    doThrow(RuntimeException.class).when(javaMailSender).send(any(MimeMessage.class));
+
+    var request = EmailRequest.builder()
+        .subject("subject")
+        .body("body")
+        .recipients(List.of("test@test.com"))
+        .build();
+
+    assertThrows(MailSendException.class, () -> mailService.send(request));
+  }
+
+  @Test
+  void shouldThrowMailSendExceptionForEmailRequestWithAttachments() {
+    when(javaMailSender.createMimeMessage()).thenReturn(new MimeMessage((Session) null));
+    doThrow(RuntimeException.class).when(javaMailSender).send(any(MimeMessage.class));
+
+    var request = EmailRequest.builder()
+        .subject("subject")
+        .body("body")
+        .recipients(List.of("test@test.com"))
+        .attachments(List.of(
+            Attachment.builder().fileName("file.pdf").dataSource(dataSource).build()
+        ))
+        .build();
+
+    assertThrows(MailSendException.class, () -> mailService.send(request));
   }
 }

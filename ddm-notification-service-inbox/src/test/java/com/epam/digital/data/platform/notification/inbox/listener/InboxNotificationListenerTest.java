@@ -63,6 +63,6 @@ class InboxNotificationListenerTest {
     assertThrows(NotificationException.class, () -> listener.notify(message));
 
     verify(inboxNotificationAuditFacade, times(1)).sendAuditOnFailure(Channel.INBOX, message,
-        Step.AFTER, errorMsg);
+        Step.AFTER, "Failed to deliver notification");
   }
 }

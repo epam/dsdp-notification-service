@@ -17,14 +17,11 @@
 package com.epam.digital.data.platform.notification.email.audit;
 
 import com.epam.digital.data.platform.notification.dto.audit.NotificationAuditDto;
-import com.epam.digital.data.platform.notification.dto.audit.RecipientAuditDto;
-import com.epam.digital.data.platform.notification.dto.email.EmailNotificationAuditDto;
 import com.epam.digital.data.platform.notification.dto.email.EmailNotificationMessageDto;
 import com.epam.digital.data.platform.notification.spi.api.audit.AbstractNotificationAuditFacade;
 import com.epam.digital.data.platform.settings.model.dto.Channel;
 import com.epam.digital.data.platform.starter.audit.service.AuditService;
 import java.time.Clock;
-import java.util.Objects;
 
 public class EmailNotificationAuditFacade extends
         AbstractNotificationAuditFacade<EmailNotificationMessageDto> {
@@ -34,19 +31,9 @@ public class EmailNotificationAuditFacade extends
   }
 
   @Override
-  public NotificationAuditDto notificationAuditDto(EmailNotificationMessageDto notificationDto,
-      Channel channel) {
-    return EmailNotificationAuditDto.builder()
-        .recipient(Objects.nonNull(notificationDto) ?
-            RecipientAuditDto.builder()
-                .id(notificationDto.getRecipient().getId())
-                .email(notificationDto.getRecipient().getEmail())
-                .build() : null)
-        .subject(Objects.nonNull(notificationDto) ?
-            notificationDto.getNotification().getSubject() : null)
-        .message(Objects.nonNull(notificationDto) ?
-            notificationDto.getNotification().getMessage() : null)
-        .channel(channel.getValue())
+  public NotificationAuditDto notificationAuditDto(Channel channel) {
+    return NotificationAuditDto.builder()
+        .channel(channel != null ? channel.getValue() : null)
         .build();
   }
 }

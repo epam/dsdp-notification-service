@@ -15,6 +15,7 @@
  */
 package com.epam.digital.data.platform.notification.inbox.controller;
 
+import com.epam.digital.data.platform.notification.dto.NotificationCategory;
 import com.epam.digital.data.platform.notification.dto.inbox.InboxNotificationResponseDto;
 import com.epam.digital.data.platform.notification.dto.inbox.InboxOffsetBasedPageRequest;
 import com.epam.digital.data.platform.notification.inbox.service.InboxNotificationService;
@@ -37,6 +38,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -83,6 +85,25 @@ public class InboxNotificationController {
               in = ParameterIn.QUERY,
               required = true,
               schema = @Schema(type = "string", defaultValue = "desc(endTime)")
+          ),
+          @Parameter(
+              name = "acknowledged",
+              description = "Filter by acknowledgement status. If omitted, all notifications are returned.",
+              in = ParameterIn.QUERY,
+              schema = @Schema(
+                  implementation = Boolean.class,
+                  nullable = true
+              )
+          ),
+          @Parameter(
+              name = "category",
+              description = "Filter by notification category. Possible values: SERVICE, PAYMENT, SUPPORT. If omitted, all categories are returned.",
+              in = ParameterIn.QUERY,
+              schema = @Schema(
+                  implementation = String.class,
+                  nullable = true,
+                  allowableValues = {"SERVICE", "PAYMENT", "SUPPORT"}
+              )
           )
       },
       responses = {
@@ -92,15 +113,16 @@ public class InboxNotificationController {
               content = @Content(
                   mediaType = MediaType.APPLICATION_JSON_VALUE,
                   examples = @ExampleObject(
-                      value = "[\n" +
-                          "  {\n" +
-                          "    \"id\": \"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\n" +
-                          "    \"subject\": \"Some subject\",\n" +
-                          "    \"message\": \"Some message\",\n" +
-                          "    \"isAcknowledged\": true,\n" +
-                          "    \"createdAt\": \"2021-08-10T10:30:00.000Z\"\n" +
-                          "  }\n" +
-                          "]"
+                      value = """
+                          [
+                            {
+                              "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+                              "subject": "Some subject",
+                              "message": "Some message",
+                              "isAcknowledged": true,
+                              "createdAt": "2021-08-10T10:30:00.000Z"
+                            }
+                          ]"""
                   )
               )
           ),
@@ -125,10 +147,14 @@ public class InboxNotificationController {
   @GetMapping
   public ResponseEntity<List<InboxNotificationResponseDto>> getInboxNotifications(
       @RequestHeader(ACCESS_TOKEN) String accessToken,
-      InboxOffsetBasedPageRequest request) {
+      @RequestParam int limit,
+      @RequestParam int offset,
+      @RequestParam(required = false) Boolean acknowledged,
+      @RequestParam(required = false) NotificationCategory category) {
     log.info("processing get all notifications request");
+    var request = new InboxOffsetBasedPageRequest(limit, offset);
     return ResponseEntity.ok()
-        .body(inboxNotificationService.getInboxNotifications(accessToken, request));
+        .body(inboxNotificationService.getInboxNotifications(accessToken, request, acknowledged, category));
   }
 
   @Operation(

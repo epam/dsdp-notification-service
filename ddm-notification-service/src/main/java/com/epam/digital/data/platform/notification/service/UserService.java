@@ -25,6 +25,7 @@ import com.epam.digital.data.platform.settings.model.dto.SettingsReadDto;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -86,10 +87,10 @@ public class UserService {
     }
   }
 
-  private HttpHeaders createHeaders(String accessToken) {
-    var headers = new HttpHeaders();
-    headers.setContentType(MediaType.APPLICATION_JSON);
-    headers.add(ACCESS_TOKEN_HEADER_NAME, accessToken);
-    return headers;
+  private Map<String, String> createHeaders(String accessToken) {
+    return Map.of(
+        HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE,
+        ACCESS_TOKEN_HEADER_NAME, accessToken
+    );
   }
 }

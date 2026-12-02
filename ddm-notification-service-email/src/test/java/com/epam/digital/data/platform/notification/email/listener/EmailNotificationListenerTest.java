@@ -63,6 +63,6 @@ class EmailNotificationListenerTest {
     assertThrows(NotificationException.class, () -> listener.notify(message));
 
     verify(emailNotificationAuditFacade, times(1)).sendAuditOnFailure(Channel.EMAIL, message,
-        Step.AFTER, errorMsg);
+        Step.AFTER, "Failed to deliver notification");
   }
 }

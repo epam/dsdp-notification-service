@@ -11,6 +11,9 @@ spring:
   mail:
     host: http://host-host
     username: username
+  cloud:
+    kubernetes:
+      enabled: false
 
 platform:
   security:
@@ -31,7 +34,6 @@ user-settings-service:
   url: http://user-settings-service-mock:8300
 
 keycloak:
-  url: http://keycloak-mock:8200/auth
   citizen-user:
     realm: citizenUserRealm
     client-id: citizenUserClientId
@@ -45,7 +47,8 @@ audit:
   kafka:
     bootstrap: kafka:9092
     topic: audit-events
-    schema-registry-url: http://kafka:8081
+    schema-registry:
+      url: http://kafka:8081
     ssl:
       enabled: false
       
@@ -70,3 +73,6 @@ data-platform:
 
 locale:
   language: en
+
+logging:
+  config: classpath:log4j2-local-console.xml

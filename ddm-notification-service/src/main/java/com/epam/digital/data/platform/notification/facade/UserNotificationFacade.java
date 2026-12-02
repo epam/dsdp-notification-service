@@ -30,7 +30,6 @@ import com.epam.digital.data.platform.starter.audit.model.Step;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -61,7 +60,6 @@ public class UserNotificationFacade {
   }
 
   private void notifyEachRecipient(boolean ignorePref, UserNotificationMessageDto message) {
-    verifyNotification(message);
     message.getRecipients().forEach(recipient -> {
       var channels = getChannels(ignorePref, recipient, recipient.getChannels(), message);
       log.info("Allowed by user communication channels: {}", channels);
@@ -76,9 +74,10 @@ public class UserNotificationFacade {
       UserNotificationMessageDto message) {
     try {
       channelProducerMap.get(channel).send(recipient, message);
+      auditFacade.sendAuditOnSuccess(channel, message);
     } catch (RuntimeException exception) {
-      auditFacade.sendAuditOnFailure(channel, message, Step.AFTER, exception.getMessage());
-      log.error("Failed to send notification to channel ${}", channel, exception);
+      auditFacade.sendAuditOnFailure(channel, message, Step.AFTER, "Failed to send notification to channel");
+      log.error("Failed to send notification to channel {}", channel, exception);
     }
   }
 
@@ -87,8 +86,8 @@ public class UserNotificationFacade {
     try {
       return userService.getUserSettings(recipient);
     } catch (RuntimeException ex) {
-      auditFacade.sendAuditOnFailure(null, userNotificationMessageDto, Step.BEFORE,
-          ex.getMessage());
+      auditFacade.sendAuditOnValidationFailure(
+          userNotificationMessageDto, "Failed to retrieve user settings");
       throw new NotificationException(ex.getMessage(), ex);
     }
   }
@@ -130,18 +129,10 @@ public class UserNotificationFacade {
   private boolean isIgnoreChannelPreferences(UserNotificationMessageDto notificationRecord) {
     if (notificationRecord.getNotification() == null) {
       var msg = "IgnoreChannelPreferences flag is not presented in message";
-      auditFacade.sendAuditOnFailure(null, null, Step.BEFORE, msg);
+      auditFacade.sendAuditOnValidationFailure(null, msg);
       throw new NotificationException(msg);
     }
     return notificationRecord.getNotification().isIgnoreChannelPreferences();
-  }
-
-  private void verifyNotification(UserNotificationMessageDto userNotificationMessageDto) {
-    if (Objects.isNull(userNotificationMessageDto.getNotification())) {
-      var msg = "Notification is not presented in message";
-      auditFacade.sendAuditOnFailure(null, null, Step.BEFORE, msg);
-      throw new NotificationException(msg);
-    }
   }
 
 }

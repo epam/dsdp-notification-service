@@ -43,7 +43,7 @@ public class SaveDefaultNotificationTemplateService
       String channel, String name, SaveNotificationTemplateInputDto inputDto) {
     log.info("Processing template {} for channel {}", name, channel);
     var template = saveTemplate(channel, name, inputDto);
-    var attributes = saveAttributes(template.getId(), inputDto);
+    var attributes = saveAttributes(template, inputDto);
     return buildOutputDtoFromDb(template, attributes);
   }
 
@@ -55,6 +55,7 @@ public class SaveDefaultNotificationTemplateService
         .title(inputDto.getTitle())
         .content(inputDto.getContent())
         .checksum(DigestUtils.sha256Hex(inputDto.getContent()))
+        .type(inputDto.getType())
         .build();
   }
 
@@ -69,7 +70,8 @@ public class SaveDefaultNotificationTemplateService
       var template = templateOpt.get();
       var inputContentChecksum = DigestUtils.sha256Hex(inputDto.getContent());
       if (StringUtils.equals(inputContentChecksum, template.getChecksum())
-          && StringUtils.equals(inputDto.getTitle(), template.getTitle())) {
+          && StringUtils.equals(inputDto.getTitle(), template.getTitle())
+          && StringUtils.equals(inputDto.getType(), template.getType())) {
         log.info("No update for template");
         return template;
       } else {
@@ -77,6 +79,7 @@ public class SaveDefaultNotificationTemplateService
         template.setContent(inputDto.getContent());
         template.setChecksum(inputContentChecksum);
         template.setTitle(inputDto.getTitle());
+        template.setType(inputDto.getType());
         return notificationTemplateRepository.save(template);
       }
     }

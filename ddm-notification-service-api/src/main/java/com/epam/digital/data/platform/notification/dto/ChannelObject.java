@@ -20,6 +20,7 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import lombok.ToString;
 
 @Data
 @Builder
@@ -28,6 +29,8 @@ import lombok.NoArgsConstructor;
 public class ChannelObject {
 
   private String channel;
+  @ToString.Exclude
   private String email;
+  @ToString.Exclude
   private String rnokpp;
 }

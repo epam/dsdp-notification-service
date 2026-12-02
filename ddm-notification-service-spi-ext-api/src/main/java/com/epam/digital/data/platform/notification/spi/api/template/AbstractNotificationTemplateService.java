@@ -52,6 +52,14 @@ public abstract class AbstractNotificationTemplateService implements Notificatio
   }
 
   @Override
+  public String getTypeBySearchParams(NotificationTemplateSearchParams searchParams) {
+    log.info("Getting template type from {}", searchParams.getTemplateName());
+    var template = getTemplateBySearchParams(searchParams);
+    log.info("Template type is found from {}", searchParams.getTemplateName());
+    return template.getType();
+  }
+
+  @Override
   public NotificationTemplate getTemplateBySearchParams(NotificationTemplateSearchParams searchParams) {
     var templateName = searchParams.getTemplateName();
     var language = searchParams.getLanguage();

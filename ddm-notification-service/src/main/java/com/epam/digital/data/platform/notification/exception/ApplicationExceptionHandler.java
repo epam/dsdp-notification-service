@@ -16,81 +16,55 @@
 
 package com.epam.digital.data.platform.notification.exception;
 
-import com.epam.digital.data.platform.notification.model.DetailedErrorResponse;
+import com.epam.digital.data.platform.starter.errorhandling.BaseRestExceptionHandler;
+import com.epam.digital.data.platform.starter.errorhandling.dto.SystemErrorDto;
+import com.epam.digital.data.platform.starter.errorhandling.exception.ExceptionMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.context.request.WebRequest;
-import org.springframework.web.servlet.NoHandlerFoundException;
-import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
-
-import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @RestControllerAdvice
-public class ApplicationExceptionHandler extends ResponseEntityExceptionHandler {
+public class ApplicationExceptionHandler extends BaseRestExceptionHandler {
 
   private final Logger log = LoggerFactory.getLogger(ApplicationExceptionHandler.class);
 
-  @ExceptionHandler(Exception.class)
-  public ResponseEntity<DetailedErrorResponse<Void>> handleException(Exception exception) {
-    log.error("Runtime error occurred", exception);
-    return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-        .body(newDetailedResponse(HttpStatus.INTERNAL_SERVER_ERROR.toString()));
-  }
-
   @ExceptionHandler(ForbiddenNotificationActionException.class)
-  public ResponseEntity<DetailedErrorResponse<Void>> handleForbiddenNotificationActionException(
+  public ResponseEntity<SystemErrorDto> handleForbiddenNotificationActionException(
       ForbiddenNotificationActionException exception) {
     log.error("Forbidden exception", exception);
-    return ResponseEntity.status(HttpStatus.FORBIDDEN)
-        .body(newDetailedResponse(HttpStatus.FORBIDDEN.toString()));
+    var error = SystemErrorDto.builder()
+        .traceId(MDC.get(BaseRestExceptionHandler.TRACE_ID_KEY))
+        .code(ExceptionMessage.FORBIDDEN.getCode())
+        .message(exception.getMessage())
+        .build();
+    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(error);
   }
 
   @ExceptionHandler(ParsingException.class)
-  public ResponseEntity<DetailedErrorResponse<Void>> handleParsingException(
+  public ResponseEntity<SystemErrorDto> handleParsingException(
       ParsingException exception) {
     log.error("Parsing exception", exception);
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-        .body(newDetailedResponse(HttpStatus.BAD_REQUEST.toString()));
+    var error = SystemErrorDto.builder()
+        .traceId(MDC.get(BaseRestExceptionHandler.TRACE_ID_KEY))
+        .code(ExceptionMessage.BAD_REQUEST.getCode())
+        .message(exception.getMessage())
+        .build();
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
   }
 
-  protected ResponseEntity<Object> handleHttpMessageNotReadable(
-      HttpMessageNotReadableException exception, HttpHeaders headers, HttpStatus status,
-      WebRequest request) {
-
-    log.error("Request body is not readable JSON", exception);
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-        .body(newDetailedResponse(HttpStatus.BAD_REQUEST.toString()));
-  }
-
-  protected ResponseEntity<Object> handleHttpMediaTypeNotSupported(
-      HttpMediaTypeNotSupportedException ex, HttpHeaders headers, HttpStatus status,
-      WebRequest request) {
-    log.error("Payload format is in an unsupported format", ex);
-    return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
-        .body(newDetailedResponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE.toString()));
-  }
-
-
-  protected ResponseEntity<Object> handleNoHandlerFoundException(
-      NoHandlerFoundException exception, HttpHeaders headers, HttpStatus status,
-      WebRequest request) {
-    log.error("Page not found", exception);
-    return ResponseEntity.status(NOT_FOUND)
-        .body(newDetailedResponse(HttpStatus.NOT_FOUND.toString()));
-  }
-
-  private <T> DetailedErrorResponse<T> newDetailedResponse(String code) {
-    var response = new DetailedErrorResponse<T>();
-    response.setTraceId(MDC.get("traceId"));
-    response.setCode(code);
-    return response;
+  @ExceptionHandler(InvalidPageRequestException.class)
+  public ResponseEntity<SystemErrorDto> handleInvalidPageRequestException(
+      InvalidPageRequestException exception) {
+    log.error("Invalid page request exception", exception);
+    var error = SystemErrorDto.builder()
+        .traceId(MDC.get(BaseRestExceptionHandler.TRACE_ID_KEY))
+        .code(ExceptionMessage.BAD_REQUEST.getCode())
+        .message(exception.getMessage())
+        .build();
+    return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
   }
 }

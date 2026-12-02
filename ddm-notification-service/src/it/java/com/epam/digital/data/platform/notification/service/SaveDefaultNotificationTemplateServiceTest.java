@@ -146,7 +146,7 @@ class SaveDefaultNotificationTemplateServiceTest {
             coreNotificationTemplateAttributeRepository.findByTemplateId(templateTableContent.getId());
     assertThat(attributesTableContent).hasSize(1);
     assertThat(attributesTableContent.get(0).getId()).isNotNull();
-    assertThat(attributesTableContent.get(0).getTemplateId()).isEqualTo(prepopulatedTemplate.getId());
+    assertThat(attributesTableContent.get(0).getTemplate()).isEqualTo(prepopulatedTemplate);
     assertThat(attributesTableContent.get(0).getName()).isEqualTo("name");
     assertThat(attributesTableContent.get(0).getValue()).isEqualTo("value");
   }
@@ -158,12 +158,12 @@ class SaveDefaultNotificationTemplateServiceTest {
     coreNotificationTemplateAttributeRepository.saveAll(
         List.of(
             NotificationTemplateAttribute.builder()
-                .templateId(prepopulatedTemplate.getId())
+                .template(prepopulatedTemplate)
                 .name("name1")
                 .value("value1")
                 .build(),
             NotificationTemplateAttribute.builder()
-                .templateId(prepopulatedTemplate.getId())
+                .template(prepopulatedTemplate)
                 .name("name2")
                 .value("value2")
                 .build()));
@@ -198,13 +198,13 @@ class SaveDefaultNotificationTemplateServiceTest {
         coreNotificationTemplateAttributeRepository.findByTemplateId(templateTableContent.getId());
     assertThat(attributesTableContent).hasSize(2);
     assertThat(attributesTableContent.get(0).getId()).isNotNull();
-    assertThat(attributesTableContent.get(0).getTemplateId())
-        .isEqualTo(prepopulatedTemplate.getId());
+    assertThat(attributesTableContent.get(0).getTemplate())
+        .isEqualTo(prepopulatedTemplate);
     assertThat(attributesTableContent.get(0).getName()).isEqualTo("name1");
     assertThat(attributesTableContent.get(0).getValue()).isEqualTo("newValue");
     assertThat(attributesTableContent.get(1).getId()).isNotNull();
-    assertThat(attributesTableContent.get(1).getTemplateId())
-        .isEqualTo(prepopulatedTemplate.getId());
+    assertThat(attributesTableContent.get(1).getTemplate())
+        .isEqualTo(prepopulatedTemplate);
     assertThat(attributesTableContent.get(1).getName()).isEqualTo("name3");
     assertThat(attributesTableContent.get(1).getValue()).isEqualTo("value3");
   }

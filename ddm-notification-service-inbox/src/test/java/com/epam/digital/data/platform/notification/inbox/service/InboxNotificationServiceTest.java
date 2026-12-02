@@ -29,6 +29,7 @@ import static org.mockito.Mockito.when;
 import com.epam.digital.data.platform.integration.idm.service.IdmService;
 import com.epam.digital.data.platform.notification.core.service.IdmServiceProvider;
 import com.epam.digital.data.platform.notification.core.template.FreemarkerTemplateResolver;
+import com.epam.digital.data.platform.notification.dto.NotificationCategory;
 import com.epam.digital.data.platform.notification.dto.Recipient.RecipientRealm;
 import com.epam.digital.data.platform.notification.dto.UserNotificationDto;
 import com.epam.digital.data.platform.notification.dto.audit.NotificationDto;
@@ -169,14 +170,50 @@ class InboxNotificationServiceTest {
   @Test
   void validGetInboxNotifications() {
     when(tokenParserService.parseClaims("userToken")).thenReturn(new JwtClaims("recipient-id"));
-    when(inboxNotificationRepository.findByRecipientId(eq("recipient-id"), any()))
+    when(inboxNotificationRepository.findByRecipientIdAndCategory(eq("recipient-id"), any(), any()))
         .thenReturn(getInboxNotificationEntities());
 
     List<InboxNotificationResponseDto> inboxNotifications = service.getInboxNotifications(
         "userToken",
-        PageRequest.of(1, 1));
+        PageRequest.of(1, 1),
+        null,
+        NotificationCategory.SERVICE);
 
     assertEquals(getInboxNotificationResponseDto(), inboxNotifications);
+  }
+
+  @Test
+  void getInboxNotificationsFilteredByAcknowledgedTrue() {
+    when(tokenParserService.parseClaims("userToken")).thenReturn(new JwtClaims("recipient-id"));
+    when(inboxNotificationRepository.findByRecipientIdAndIsAcknowledgedAndCategory(
+        eq("recipient-id"), eq(true), eq(NotificationCategory.SERVICE), any()))
+        .thenReturn(getInboxNotificationEntities());
+
+    List<InboxNotificationResponseDto> result = service.getInboxNotifications(
+        "userToken",
+        PageRequest.of(0, 10),
+        true,
+        NotificationCategory.SERVICE);
+
+    assertEquals(getInboxNotificationResponseDto(), result);
+    verify(inboxNotificationRepository, never()).findByRecipientId(any(), any());
+  }
+
+  @Test
+  void getInboxNotificationsFilteredByAcknowledgedFalse() {
+    when(tokenParserService.parseClaims("userToken")).thenReturn(new JwtClaims("recipient-id"));
+    when(inboxNotificationRepository.findByRecipientIdAndIsAcknowledgedAndCategory(
+        eq("recipient-id"), eq(false), eq(NotificationCategory.SERVICE), any()))
+        .thenReturn(List.of());
+
+    List<InboxNotificationResponseDto> result = service.getInboxNotifications(
+        "userToken",
+        PageRequest.of(0, 10),
+        false,
+        NotificationCategory.SERVICE);
+
+    assertTrue(result.isEmpty());
+    verify(inboxNotificationRepository, never()).findByRecipientId(any(), any());
   }
 
   private List<InboxNotification> getInboxNotificationEntities() {

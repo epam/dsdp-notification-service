@@ -26,5 +26,5 @@ public interface NotificationAuditFacade<T extends NotificationMessageDto> {
 
   void sendAuditOnFailure(Channel channel, T notification, Step step, String failureReason);
 
-  NotificationAuditDto notificationAuditDto(T notificationDto, Channel channel);
+  NotificationAuditDto notificationAuditDto(Channel channel);
 }

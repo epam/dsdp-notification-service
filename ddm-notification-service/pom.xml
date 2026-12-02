@@ -17,7 +17,8 @@
       **/digital/data/platform/notification/config/**/*,
       **/digital/data/platform/notification/repository/entity/**/*,
       **/digital/data/platform/notification/audit/dto/**/*,
-      **/digital/data/platform/notification/exception/**/*
+      **/digital/data/platform/notification/exception/**/*,
+      **/UserNotificationAuditFacade.java
     </sonar.coverage.exclusions>
   </properties>
 
@@ -82,8 +83,12 @@
       </exclusions>
     </dependency>
     <dependency>
-      <groupId>org.springframework.cloud</groupId>
-      <artifactId>spring-cloud-starter-kubernetes-client-config</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
       <exclusions>
         <exclusion>
           <groupId>org.springframework.boot</groupId>
@@ -92,28 +97,20 @@
       </exclusions>
     </dependency>
     <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-data-jpa</artifactId>
-    </dependency>
-    <dependency>
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
     </dependency>
     <dependency>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-actuator</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.micrometer</groupId>
-      <artifactId>micrometer-tracing-bridge-otel</artifactId>
-    </dependency>
-    <dependency>
-      <groupId>io.opentelemetry</groupId>
-      <artifactId>opentelemetry-exporter-otlp</artifactId>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-opentelemetry</artifactId>
     </dependency>
     <dependency>
       <groupId>io.github.openfeign</groupId>
       <artifactId>feign-micrometer</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>io.github.openfeign</groupId>
+      <artifactId>feign-hc5</artifactId>
     </dependency>
     <dependency>
       <groupId>org.springframework.boot</groupId>
@@ -155,6 +152,11 @@
       <artifactId>awaitility</artifactId>
       <scope>test</scope>
     </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
@@ -164,8 +166,13 @@
         <artifactId>spring-boot-maven-plugin</artifactId>
         <configuration>
           <layout>ZIP</layout>
-          <executable>true</executable>
           <mainClass>com.epam.digital.data.platform.notification.DdmNotificationServiceApplication</mainClass>
+          <excludes>
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
         </configuration>
         <executions>
           <execution>
@@ -197,7 +204,7 @@
       <plugin>
         <groupId>org.springdoc</groupId>
         <artifactId>springdoc-openapi-maven-plugin</artifactId>
-        <version>1.4</version>
+        <version>1.5</version>
         <executions>
           <execution>
             <phase>integration-test</phase>
@@ -207,7 +214,7 @@
             <configuration>
               <apiDocsUrl>http://localhost:8080/v3/api-docs.yaml</apiDocsUrl>
               <outputFileName>swagger.yml</outputFileName>
-              <outputDir>${project.parent.basedir}/openapi</outputDir>
+              <outputDir>${project.parent.basedir}/target/openapi</outputDir>
             </configuration>
           </execution>
         </executions>

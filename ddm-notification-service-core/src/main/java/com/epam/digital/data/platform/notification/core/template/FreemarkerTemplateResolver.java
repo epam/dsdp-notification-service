@@ -23,12 +23,10 @@ import freemarker.template.Template;
 import java.io.StringWriter;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
 
 /**
  * The template resolver that uses Apache FreeMarker template engine
  */
-@Component
 @RequiredArgsConstructor
 public class FreemarkerTemplateResolver implements TemplateResolver<String, String> {
 

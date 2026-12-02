@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
 
 @Tag(description = "User notification template management Rest API", name = "notification-template-api")
 @RequiredArgsConstructor
@@ -161,7 +162,7 @@ public class NotificationTemplateController {
   public SaveNotificationTemplateOutputDto saveTemplate(
       @PathVariable("channel") String channel,
       @PathVariable("name") String name,
-      @RequestBody SaveNotificationTemplateInputDto input) {
+      @Valid @RequestBody SaveNotificationTemplateInputDto input) {
     return notificationTemplateFacade.saveTemplate(channel, name, input);
   }
 

@@ -2,7 +2,7 @@ version: '3.1'
 
 services:
   notification-db:
-    image: postgres:17.7
+    image: postgres:18.4
     ports:
       - "5432:5432"
     environment:
@@ -33,13 +33,13 @@ services:
       - "9092:9092"
 
   user-settings-service-mock:
-    image: holomekc/wiremock-gui:3.3.1.5
+    image: holomekc/wiremock-gui:3.13.98
     container_name: user-settings-service-mock
     ports:
       - "8300:8080"
 
   external-system-mock:
-    image: holomekc/wiremock-gui:3.3.1.5
+    image: holomekc/wiremock-gui:3.13.98
     container_name: external-system-mock
     ports:
       - "5000:8080"
@@ -47,7 +47,7 @@ services:
       - ./docker-local/external-system-mock:/home/wiremock/mappings
 
   keycloak-mock:
-    image: holomekc/wiremock-gui:3.3.1.5
+    image: holomekc/wiremock-gui:3.13.98
     container_name: keycloak-mock
     ports:
       - "8200:8080"

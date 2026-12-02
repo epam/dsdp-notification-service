@@ -144,7 +144,7 @@ public class UserNotificationFacadeTest {
     var exception = assertThrows(NotificationException.class,
         () -> notificationFacade.sendNotification(message));
 
-    verify(notificationAuditFacade, times(1)).sendAuditOnFailure(null, null, Step.BEFORE,
+    verify(notificationAuditFacade, times(1)).sendAuditOnValidationFailure(null,
         exception.getMessage());
   }
 
@@ -159,8 +159,8 @@ public class UserNotificationFacadeTest {
 
     assertThrows(NotificationException.class, () -> notificationFacade.sendNotification(message));
 
-    verify(notificationAuditFacade, times(1)).sendAuditOnFailure(any(), eq(message),
-        eq(Step.BEFORE), any());
+    verify(notificationAuditFacade, times(1)).sendAuditOnValidationFailure(eq(message),
+        any());
   }
 
   @Test
@@ -194,7 +194,7 @@ public class UserNotificationFacadeTest {
             Channel.EMAIL,
             message,
             Step.AFTER,
-            "Notification template 'template-id' not found neither for specified lang, default lang or default template");
+            "Failed to send notification to channel");
   }
 
   @Test
@@ -234,4 +234,5 @@ public class UserNotificationFacadeTest {
     verify(emailNotificationProducer).send(recipientDto, message);
     verify(inboxNotificationProducer, times(0)).send(recipientDto, message);
   }
+
 }

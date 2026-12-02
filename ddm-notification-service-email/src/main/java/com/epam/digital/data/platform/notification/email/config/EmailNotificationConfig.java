@@ -19,14 +19,11 @@ package com.epam.digital.data.platform.notification.email.config;
 import com.epam.digital.data.platform.notification.core.service.BaseNotificationTemplateServiceImpl;
 import com.epam.digital.data.platform.notification.core.template.FreemarkerTemplateResolver;
 import com.epam.digital.data.platform.notification.email.audit.EmailNotificationAuditFacade;
-import com.epam.digital.data.platform.notification.email.config.properties.MailOAuth2Properties;
 import com.epam.digital.data.platform.notification.email.listener.EmailNotificationListener;
 import com.epam.digital.data.platform.notification.email.producer.EmailNotificationProducer;
 import com.epam.digital.data.platform.notification.email.repository.EmailNotificationTemplateRepository;
 import com.epam.digital.data.platform.notification.email.service.EmailNotificationService;
 import com.epam.digital.data.platform.notification.email.service.MailService;
-import com.epam.digital.data.platform.notification.email.service.OAuth2JavaMailSender;
-import com.epam.digital.data.platform.notification.email.service.OAuthTokenProvider;
 import com.epam.digital.data.platform.notification.spi.api.template.NotificationTemplateService;
 import com.epam.digital.data.platform.starter.audit.service.AuditService;
 import java.time.Clock;
@@ -34,72 +31,19 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.mail.MailProperties;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import org.springframework.kafka.core.KafkaTemplate;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.JavaMailSenderImpl;
-import org.springframework.web.client.RestTemplate;
 
 @Slf4j
 @Configuration
 @ConditionalOnProperty(prefix = "notifications.email", name = "enabled", havingValue = "true")
-@EnableConfigurationProperties({MailOAuth2Properties.class, MailProperties.class})
 public class EmailNotificationConfig {
-
-  @Bean
-  @Primary
-  @ConditionalOnProperty(prefix = "spring.mail.oauth2", name = "enabled", havingValue = "true")
-  public JavaMailSender oAuth2JavaMailSender(MailProperties mailProperties,
-      MailOAuth2Properties oAuth2Properties,
-      @Value("${notifications.email.address}") String senderEmail) {
-    var restTemplate = new RestTemplate();
-    var tokenProvider = new OAuthTokenProvider(oAuth2Properties, restTemplate);
-    var mailSender = new OAuth2JavaMailSender(tokenProvider);
-
-    mailSender.setHost(mailProperties.getHost());
-    mailSender.setPort(mailProperties.getPort());
-    mailSender.setUsername(senderEmail);
-    mailSender.setDefaultEncoding(mailProperties.getDefaultEncoding().name());
-
-    var props = mailSender.getJavaMailProperties();
-    props.putAll(mailProperties.getProperties());
-    props.setProperty("mail.smtp.auth.mechanisms", oAuth2Properties.getAuthMechanisms());
-    props.setProperty("mail.smtp.auth", "true");
-
-    log.info("OAuth2 JavaMailSender created successfully with XOAUTH2 mechanism");
-    return mailSender;
-  }
-
-  @Bean
-  @ConditionalOnProperty(prefix = "spring.mail.oauth2", name = "enabled", havingValue = "false", matchIfMissing = true)
-  public JavaMailSender standardJavaMailSender(MailProperties mailProperties) {
-    log.info("Using standard SMTP authentication");
-    var mailSender = new JavaMailSenderImpl();
-    mailSender.setHost(mailProperties.getHost());
-    mailSender.setPort(mailProperties.getPort());
-    mailSender.setUsername(mailProperties.getUsername());
-    mailSender.setPassword(mailProperties.getPassword());
-    mailSender.setDefaultEncoding(mailProperties.getDefaultEncoding().name());
-    mailSender.getJavaMailProperties().putAll(mailProperties.getProperties());
-
-    return mailSender;
-  }
-
-  @Bean
-  @ConditionalOnProperty(prefix = "spring.mail", value = "host")
-  public MailService mailService(JavaMailSender javaMailSender,
-      @Value("${notifications.email.address}") String from) {
-    return new MailService(javaMailSender, from);
-  }
 
   @Bean
   public EmailNotificationService emailNotificationService(
       @Qualifier("emailNotificationTemplateService") NotificationTemplateService<String> emailNotificationTemplateService,
-      FreemarkerTemplateResolver freemarkerTemplateResolver, MailService mailService) {
+      @Qualifier("htmlTemplateResolver") FreemarkerTemplateResolver freemarkerTemplateResolver, MailService mailService) {
     return new EmailNotificationService(emailNotificationTemplateService,
         freemarkerTemplateResolver, mailService);
   }

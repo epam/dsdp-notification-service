@@ -1,5 +1,18 @@
 notifications:
   enabled: true
+  template:
+    time-zone: Europe/Kyiv
+
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+  application:
+    name: ddm-notification-service
+
+logging:
+  config: classpath:log4j2-json-console.xml
 
 data-platform:
   kafka:
@@ -27,18 +40,6 @@ data-platform:
         enabled: true
         enabled-dlq: true
 
-spring:
-  datasource:
-    driver-class-name: org.postgresql.Driver
-  jpa:
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
-  cache:
-    type: caffeine
-    caffeine:
-      spec: expireAfterAccess=2h
-  application:
-    name: ddm-notification-service
-
 management:
   tracing:
     baggage:
@@ -46,28 +47,32 @@ management:
         enabled: true
         fields: x-request-id
       remote-fields: x-request-id
-    enabled: true
     sampling:
       probability: 1.0
     propagation:
-      type: ["w3c", "b3"]
+      produce: ["w3c", "b3"]
+      consume: ["w3c", "b3"]
+  opentelemetry:
+    enabled: false
   endpoints:
+    access:
+      default: none
     web:
       exposure:
-        include: 'health'
+        include: "health"
   endpoint:
     health:
-      enabled: true
-      show-details: always
+      access: read-only
+      show-details: when-authorized
       group:
         liveness:
           include: livenessState
         readiness:
-          include: readinessState, db, webServices
+          include: readinessState, db, webServices, kafkaSchemaRegistry
     loggers:
-      enabled: true
+      access: read-only
     prometheus:
-      enabled: true
+      access: read-only
   health:
     livenessstate:
       enabled: true
@@ -80,11 +85,12 @@ management:
     webservices:
       readiness:
         services:
-          - ${user-settings-service.url}/actuator/health
+          - ${user-settings-service.url}/actuator/health/readiness
           - ${keycloak.url}
+    schema-registry:
+      url: ${audit.kafka.schema-registry.url}
 
 platform:
   logging:
     aspect:
       enabled: false
-

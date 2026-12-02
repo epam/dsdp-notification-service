@@ -1,13 +1,34 @@
 clusterName: ""
-nameOverride: ""
 
-extraTrafficExcludeOutboundPorts: "465,6379,9093,9092,5432,6380,26379,26380"
+certificate:
+  kafka:
+    enabled: false
+  postgres:
+    enabled: false
+  issuerName: ""
+
+nameOverride: ""
+logLevel: info
+
+extraTrafficExcludeOutboundPorts: ""
 extraInitContainers: ""
 
 config:
   server:
     max-http-request-header-size: 32KB
-
+  spring:
+    cloud:
+      openfeign:
+        client:
+          config:
+            default:
+              connectTimeout: 5000
+              readTimeout: 30000
+        httpclient:
+          hc5:
+            enabled: true
+          maxConnections: 200
+          maxConnectionsPerRoute: 50
   logging:
     aspect:
       enabled: false
@@ -74,6 +95,13 @@ postgres:
   databaseOverwrite: ""  # If name not <.Values.clusterName>-< .Release.Namespace >-< .Values.postgres.database >
   integrationSecretName: "postgresql-connection-details"
   appSecretName: "postgresql-app-secrets"
+  ssl:
+    enabled: false
+    mountPath: /etc/x509/pg
+    defaultMode: 0440
+    caFile: cacert
+    certFile: cert
+    keyFile: key_der
   # optianoal parameters if secret does not include connection parameters
   host: ""
   port: ""
@@ -84,6 +112,8 @@ global:
   language: en
   imageRegistry:
   imagePullSecrets: []
+  drdp:
+    enabled: false
 
 image:
   pullPolicy: IfNotPresent
@@ -91,6 +121,7 @@ image:
     - regcred
   repository: ddm-notification-service
   tag: latest
+  digest: ""
 
 istio:
   sidecar:
@@ -130,10 +161,22 @@ keycloak:
     clientName: realm-admin
     public: false
     realm: officer-portal
-    secretName: keycloak-realm-admin-officer-client-secret
+    secretName: keycloak-client-realm-admin-realm-officer-secret
   realms:
     admin: admin
     mygov-biz: mygov-biz-portal
+    officerPortal: officer-portal
+
+networkPolicy:
+  enabled: true
+  ingressFrom:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: kong
+    - podSelector:
+        matchLabels:
+          app: tekton
+  extraIngressFrom: []
 
 service:
   nodePort: ""
@@ -154,12 +197,6 @@ serviceMonitor:
     scrapePath: /stats/prometheus
     port: 15090
 
-eso:
-  enabled: false
-  secretStore:
-    kind: ClusterSecretStore
-    name: vault
-
 smtp:
   secretName: smtp-credentials
   mode: SMTPS
@@ -171,47 +208,16 @@ smtp:
 notifications:
   email:
     address: mock@mail.com
+  template:
+    time-zone: Europe/Kyiv
 
 terminationGracePeriodSeconds: 30
 
-dbchecker:
-  enabled: true
-  image:
-    pullPolicy: IfNotPresent
-    repository: busybox
-    tag: 1.32
-  securityContext:
-    allowPrivilegeEscalation: false
-    runAsGroup: 1000
-    runAsNonRoot: true
-    runAsUser: 1000
-
-kafkachecker:
-  enabled: true
-  image:
-    pullPolicy: IfNotPresent
-    repository: busybox
-    tag: 1.32
-  securityContext:
-    allowPrivilegeEscalation: false
-    runAsGroup: 1000
-    runAsNonRoot: true
-    runAsUser: 1000
-
-auditchecker:
-  enabled: true
-  image:
-    pullPolicy: IfNotPresent
-    repository: busybox
-    tag: 1.32
-  securityContext:
-    allowPrivilegeEscalation: false
-    runAsGroup: 1000
-    runAsNonRoot: true
-    runAsUser: 1000
-
 otelExporter:
   endpoint: "http://jaeger-collector.opentelemetry-operator:4318/v1/traces"
+
+jaegerTracing:
+  enabled: false
 
 # Deployment configuration
 dnsPolicy: ""  # ClusterFirst
@@ -220,6 +226,9 @@ tolerations: {}
 affinity: {}
 replicas: 1
 podSecurityContext:
-  fsGroup: 1001
+  fsGroup: 1000
+  runAsGroup: 1000
+  runAsUser: 1000
+  runAsNonRoot: true
 schedulerName: ""
 nodeSelector: {}

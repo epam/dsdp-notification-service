@@ -14,19 +14,23 @@
  * limitations under the License.
  */
 
-package com.epam.digital.data.platform.notification.dto.audit;
+package com.epam.digital.data.platform.notification.core.config;
 
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import java.util.TimeZone;
+import lombok.Getter;
+import lombok.Setter;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
-@Data
-@Builder
-@NoArgsConstructor
-@AllArgsConstructor
-public class RecipientAuditDto {
+@Getter
+@Setter
+@ConfigurationProperties(prefix = "notifications.template")
+public class FreemarkerTemplateProperties {
 
-  private String id;
-  private String email;
+  /**
+   * Time zone used by FreeMarker when formatting date/time values in templates.
+   * Accepts any zone ID recognized by {@link java.util.TimeZone#getTimeZone(String)}.
+   * Defaults to UTC.
+   */
+  private TimeZone timeZone = TimeZone.getTimeZone("UTC");
+
 }

@@ -30,7 +30,6 @@ import com.epam.digital.data.platform.starter.audit.service.AuditService;
 import org.slf4j.MDC;
 
 import java.time.Clock;
-import java.util.Objects;
 
 public abstract class AbstractNotificationAuditFacade<T extends NotificationMessageDto> extends
     AbstractAuditFacade implements NotificationAuditFacade<T> {
@@ -62,27 +61,29 @@ public abstract class AbstractNotificationAuditFacade<T extends NotificationMess
 
   private void sendNotificationAudit(EventType eventType, String action, String step,
       AuditResultDto result, Channel channel, T notificationDto) {
-    var event = createBaseAuditEvent(
-        eventType, action, MDC.get(MDC_TRACE_ID_HEADER));
+     var event = createBaseAuditEvent(
+         eventType, action, MDC.get(MDC_TRACE_ID_HEADER));
 
-    var notification = notificationAuditDto(notificationDto, channel);
+     var notification = notificationAuditDto(channel);
 
-    var delivery = DeliveryAuditDto.builder()
-        .failureReason(result.getFailureReason())
-        .status(result.getStatus())
-        .channel(channel)
-        .build();
+     var delivery = DeliveryAuditDto.builder()
+         .failureReason(result.getFailureReason())
+         .status(result.getStatus())
+         .channel(channel)
+         .build();
 
-    var context = auditService.createContext(action, step, null, null, null, result.getStatus());
-    context.put("notification", notification);
-    context.put("delivery", delivery);
-    event.setContext(context);
+     var context = auditService.createContext(action, step, null, null, null, result.getStatus());
+     context.put("notification", notification);
+     context.put("delivery", delivery);
+     event.setContext(context);
 
-    event.setSourceInfo(Objects.nonNull(notificationDto) ?
-        toAuditSourceDto(notificationDto.getContext()) : null);
+     event.setSourceInfo(
+         notificationDto != null && notificationDto.getContext() != null
+             ? toAuditSourceDto(notificationDto.getContext())
+             : null);
 
-    auditService.sendAudit(event.build());
-  }
+     auditService.sendAudit(event.build());
+   }
 
 
   private AuditSourceInfo toAuditSourceDto(NotificationContextDto notificationContext) {

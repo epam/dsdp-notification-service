@@ -16,45 +16,75 @@
 package com.epam.digital.data.platform.notification.core.template;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 
 import java.util.HashMap;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
+import com.epam.digital.data.platform.notification.exception.TemplateProcessingException;
 
 @ActiveProfiles("test")
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(properties = {"data-platform.kafka.enabled=false"})
 @ComponentScan(basePackages = "com.epam.digital.data.platform.notification.core")
 @EntityScan("com.epam.digital.data.platform.notification.entity")
-class FreemarkerTemplateResolverIT {
+class PlainTextTemplateResolverIT {
 
   @Autowired
+  @Qualifier("plainTextTemplateResolver")
   private FreemarkerTemplateResolver templateResolver;
 
   @Test
-  void shouldResoleTemplate() {
-    var template = "<html>"
-        + "[#if recipientRoles?seq_contains(\"citizen\")]"
+  void shouldResolveTemplate() {
+    var template = "[#if recipientRoles?seq_contains(\"citizen\")]"
         + "Confirmation code: ${verificationCode} for citizen user"
         + "[#elseif recipientRoles?seq_contains(\"officer\")]"
         + "Confirmation code: ${verificationCode} for officer user"
-        + "[/#if]"
-        + "</html>";
-    var templateModel  = new HashMap<String, Object>();
+        + "[/#if]";
+    var templateModel = new HashMap<String, Object>();
     var roles = List.of("officer");
     templateModel.put("verificationCode", "123");
     templateModel.put("recipientRoles", roles);
 
     var result = templateResolver.resolve("name", template, templateModel);
 
-    assertThat(result).isEqualTo("<html>Confirmation code: 123 for officer user</html>");
+    assertThat(result).isEqualTo("Confirmation code: 123 for officer user");
   }
 
+  @Test
+  void shouldNotEscapeAmpersandInUserVariables() {
+    var template = "Company: ${companyName}";
+    var templateModel = new HashMap<String, Object>();
+    templateModel.put("companyName", "AT&T");
+
+    var result = templateResolver.resolve("name", template, templateModel);
+
+    assertThat(result).isEqualTo("Company: AT&T");
+  }
+
+  @Test
+  void shouldRejectNewBuiltinForDangerousClasses() {
+    var template = "[#assign exec='freemarker.template.utility.Execute'?new()]${exec('touch /tmp/pwned')}";
+    var templateModel = new HashMap<String, Object>();
+
+    assertThatThrownBy(() -> templateResolver.resolve("malicious-new", template, templateModel))
+        .isInstanceOf(TemplateProcessingException.class);
+  }
+
+  @Test
+  void shouldRejectApiBuiltinForDangerousClasses() {
+    var template = "[#assign rt='java.lang.Runtime'?new()]${rt?api.exec('touch /tmp/pwned')}";
+    var templateModel = new HashMap<String, Object>();
+
+    assertThatThrownBy(() -> templateResolver.resolve("malicious-api", template, templateModel))
+        .isInstanceOf(TemplateProcessingException.class);
+  }
 }

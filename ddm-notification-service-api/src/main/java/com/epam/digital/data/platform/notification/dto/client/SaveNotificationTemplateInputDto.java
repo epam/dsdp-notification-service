@@ -16,6 +16,7 @@
 
 package com.epam.digital.data.platform.notification.dto.client;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -30,8 +31,11 @@ import java.util.List;
 @AllArgsConstructor
 public class SaveNotificationTemplateInputDto {
 
+  @NotBlank(message = "Notification template title must not be blank")
   private String title;
+  @NotBlank(message = "Notification template content must not be blank")
   private String content;
+  private String type;
   @Builder.Default
   private List<NotificationTemplateAttributeDto> attributes = new ArrayList<>();
 }
