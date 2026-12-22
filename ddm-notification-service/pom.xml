@@ -185,6 +185,7 @@
               <additionalClasspathElements>${project.build.testOutputDirectory}</additionalClasspathElements>
               <mainClass>com.epam.digital.data.platform.notification.TestApp</mainClass>
               <jvmArguments>
+                -javaagent:${org.mockito:mockito-core:jar}
                 -Dspring.profiles.active=test
                 -Ddata-platform.kafka.enabled=false
                 -Dmanagement.health.kafka.enabled=false

@@ -164,10 +164,10 @@ spec:
                   key: ca.crt
             - name: KAFKA_BOOTSTRAP_SERVERS
               value: {{ .Values.kafka.bootstrapServers }}
-            - name: KEYCLOAK_MYGOV_BIZ_CLIENT_SECRET
+            - name: KEYCLOAK_CITIZEN_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ index .Values "keycloak" "mygov-biz-client" "secretName" }}
+                  name: {{ index .Values "keycloak" "citizen-portal-client" "secretName" }}
                   key: clientSecret
             {{- if .Values.keycloak.officerPortal.enabled }}
             - name: KEYCLOAK_OFFICER_REALM_ADMIN_CLIENT_SECRET

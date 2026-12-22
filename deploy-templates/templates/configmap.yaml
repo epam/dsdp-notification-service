@@ -92,9 +92,9 @@ data:
     keycloak:
       url: {{ .Values.keycloak.url }}
       citizen-user:
-        realm: {{ template "keycloak.realm.mygov-biz" . }}
-        client-id: {{ (index .Values.keycloak "mygov-biz-client").clientName }}
-        client-secret: ${KEYCLOAK_MYGOV_BIZ_CLIENT_SECRET}
+        realm: {{ template "keycloak.realm.citizen-portal" . }}
+        client-id: {{ (index .Values.keycloak "citizen-portal-client").clientName }}
+        client-secret: ${KEYCLOAK_CITIZEN_CLIENT_SECRET}
       {{- if .Values.keycloak.officerPortal.enabled }}
       officer-user:
         realm: {{ template "keycloak.realm.officer" . }}

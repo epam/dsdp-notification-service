@@ -24,7 +24,7 @@ OpenAPI spec is generated automatically to `openapi/swagger.yml` during the inte
 
 ## Architecture
 
-**Stack:** Spring Boot 4.1.x · Spring Cloud 2025.1.x · Java 21 · Maven (multi-module)
+**Stack:** Spring Boot 4.1.x · Spring Cloud 2025.1.x · Java 25 · Maven (multi-module)
 
 **Entry point:** `com.epam.digital.data.platform.notification.DdmNotificationServiceApplication`
 

@@ -64,8 +64,8 @@ app.kubernetes.io/instance: {{ printf "%s-config-watcher" .Release.Name }}
 {{- default (printf "%s%s" (include "ddm-notification-service.name" .) "smtp") .Values.smtp.secretName | trunc 63 }}
 {{- end }}
 
-{{- define "keycloak.realm.mygov-biz" }}
-{{- printf "%s-%s" .Release.Namespace (index .Values.keycloak "mygov-biz-client").realm }}
+{{- define "keycloak.realm.citizen-portal" }}
+{{- printf "%s-%s" .Release.Namespace (index .Values.keycloak.realms "citizen-portal") }}
 {{- end }}
 
 {{- define "keycloak.realm.officer" }}
@@ -76,8 +76,8 @@ app.kubernetes.io/instance: {{ printf "%s-config-watcher" .Release.Name }}
 {{- printf "%s%s%s" .Values.keycloak.url "/realms/" .Release.Namespace }}
 {{- end }}
 
-{{- define "issuer.mygov-biz" }}
-{{- printf "%s-%s" (include "keycloak.urlPrefix" .) (index .Values "keycloak" "realms" "mygov-biz") }}
+{{- define "issuer.citizen-portal" }}
+{{- printf "%s-%s" (include "keycloak.urlPrefix" .) (index .Values "keycloak" "realms" "citizen-portal") }}
 {{- end }}
 
 {{- define "issuer.admin" }}
@@ -88,8 +88,8 @@ app.kubernetes.io/instance: {{ printf "%s-config-watcher" .Release.Name }}
 {{- printf "%s-%s" (include "keycloak.urlPrefix" .) .Values.keycloak.realms.officerPortal -}}
 {{- end }}
 
-{{- define "jwksUri.mygov-biz" }}
-{{- printf "%s-%s%s" (include "keycloak.urlPrefix" .) (index .Values "keycloak" "realms" "mygov-biz") .Values.keycloak.certificatesEndpoint }}
+{{- define "jwksUri.citizen-portal" }}
+{{- printf "%s-%s%s" (include "keycloak.urlPrefix" .) (index .Values "keycloak" "realms" "citizen-portal") .Values.keycloak.certificatesEndpoint }}
 {{- end }}
 
 {{- define "jwksUri.admin" }}

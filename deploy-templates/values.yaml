@@ -151,11 +151,10 @@ keycloak:
   url: ""  # https://keycloak.example.com/auth
   officerPortal:
     enabled: false
-  mygov-biz-client:
+  citizen-portal-client:
     clientName: realm-admin
     public: false
-    realm: mygov-biz-portal
-    secretName: keycloak-client-realm-admin-realm-mygov-biz-secret
+    secretName: keycloak-client-realm-admin-realm-citizen-portal-secret
   # Delete when not used anymore
   officerClient:
     clientName: realm-admin
@@ -164,7 +163,7 @@ keycloak:
     secretName: keycloak-client-realm-admin-realm-officer-secret
   realms:
     admin: admin
-    mygov-biz: mygov-biz-portal
+    citizen-portal: citizen-portal
     officerPortal: officer-portal
 
 networkPolicy:
